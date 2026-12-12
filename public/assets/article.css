@@ -1,0 +1,29 @@
+.publication { max-width:48rem; width:100%; margin:clamp(2rem,7vw,5rem) auto; }
+.publication h1 { font-size:clamp(2.4rem,6vw,4.2rem); margin:1rem 0 2rem; }
+.publication .cover { width:100%; max-height:32rem; object-fit:contain; }
+.byline { color:var(--accent); font:.9rem/1.7 monospace; margin-top:2rem; }
+.publication form { display:flex; flex-wrap:wrap; gap:1rem; align-items:end; margin-top:2rem }
+.publication :is(button,input) { font:inherit; color:inherit; background:transparent; border:1px solid var(--accent); border-radius:.4rem; padding:.55rem .8rem; cursor:pointer }
+.publication input { display:block; width:100%; cursor:text }
+.prose-body { font:1.04rem/1.78 var(--body,system-ui,sans-serif); overflow-wrap:anywhere; }
+.prose-body :is(h1,h2,h3,h4,h5,h6) { font:600 1.3em/1.25 var(--heading,Georgia,serif); letter-spacing:-.02em; color:inherit; margin:1.5em 0 .5em }
+.prose-body h1 { font-size:2em }
+.prose-body h2 { font-size:1.6em }
+.prose-body :is(p,ul,ol,pre,table,blockquote,hr) { margin:1em 0; max-width:100%; }
+.prose-body a { color:var(--accent,light-dark(#514099,#bdaaff)); text-decoration:underline; }
+.prose-body ul { list-style:disc; padding-left:1.6em }
+.prose-body ol { list-style:decimal; padding-left:1.6em }
+.prose-body blockquote { border-left:.2rem solid var(--accent,#9686ca); padding-left:1.3rem; font-style:italic }
+.prose-body img { max-width:100%; height:auto; border-radius:.45rem }
+.prose-body table { display:block; overflow:auto; border-collapse:collapse }
+.prose-body :is(th,td) { padding:.45em .8em; border:1px solid color-mix(in srgb,currentColor 28%, transparent); }
+.prose-body hr { border:0; border-top:1px solid currentColor; opacity:.3 }
+.prose-body code { font: .9em/1.65 Consolas,monospace; background:color-mix(in srgb,currentColor 8%,transparent); padding:.15em .3em; border-radius:.25em }
+.prose-body pre { overflow:auto; padding:1rem; background:#151c2c; color:#eef2ff; border-radius:.65rem; }
+.prose-body pre code { background:transparent; padding:0; white-space:pre; }
+.prose-body pre button { display:block; margin:0 0 .6rem auto; background:#293550; color:white; font: .78rem system-ui; border:0; padding:.4rem .7rem; border-radius:.3rem; cursor:pointer }
+.prose-body .hljs-keyword,.prose-body .hljs-literal { color:#d6b5ff }
+.prose-body .hljs-title,.prose-body .hljs-attr { color:#80e1eb }
+.prose-body .hljs-string,.prose-body .hljs-number { color:#ffcc92 }
+.prose-body .hljs-comment { color:#a0afc8 }
+.prose-body input[type=checkbox] { width:1rem; display:inline; }

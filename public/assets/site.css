@@ -1,0 +1,38 @@
+:root { color-scheme: light dark; --bg: light-dark(var(--paper),var(--night)); --ink:light-dark(#202738,#e1e5ef); --accent:light-dark(var(--day-link),var(--night-link)); --rule:color-mix(in srgb,var(--ink) 24%,transparent); }
+:root[data-scheme=light] { color-scheme:light }
+:root[data-scheme=dark] { color-scheme:dark }
+* { box-sizing:border-box; min-width:0 }
+body { margin:auto; padding:0 6vw; max-width:1260px; background:var(--bg); color:var(--ink); font:1.08rem/1.65 var(--body); overflow-wrap:anywhere; min-height:100svh; display:flex; flex-direction:column }
+header,footer,nav,.links,.brand { display:flex; align-items:center; flex-wrap:wrap; gap:1.2rem }
+header,footer { padding:2rem 0; font-size:.94rem }
+header { border-bottom:1px solid var(--rule) }
+footer,section { border-top:1px solid var(--rule) }
+footer { margin-top:3rem }
+nav { gap:1.3rem }
+a { color:var(--accent); text-underline-offset:.28em; text-decoration-thickness:1px }
+a:hover { text-decoration-thickness:2px }
+a:focus-visible, select:focus-visible { outline:3px solid var(--accent); outline-offset:4px }
+.brand,footer> :first-child { margin-right:auto }
+.brand { font:bold 1.6rem/1.25 var(--heading); color:inherit; text-decoration:none; gap:.7rem }
+.brand img { max-width:7rem; height:2.5rem; object-fit:contain }
+select { font:inherit; color:inherit; background:transparent; padding:.45rem; border:1px solid var(--rule); border-radius:.5rem }
+main { flex:1; display:flex; flex-direction:column; justify-content:center }
+.hero { display:flex; justify-content:space-between; gap:5%; align-items:center; padding:clamp(3rem,9vw,8rem) 0 }
+.art { width:39%; flex:none; color:var(--accent); aspect-ratio:1; object-fit:cover; border-radius:50% }
+.paper { fill:var(--bg) }
+.avatar { width:6rem; aspect-ratio:1; border-radius:50%; object-fit:cover; margin-bottom:1rem }
+h1,h2 { font:normal clamp(2.85rem,6.4vw,5.8rem)/1.07 var(--heading); margin:0; letter-spacing:-.045em }
+h2 { font-size:clamp(1.7rem,3vw,2.5rem); color:var(--accent); letter-spacing:-.025em }
+p { white-space:pre-line; max-width:60ch; margin:1.2rem 0 0 }
+.intro p { font-size:1.19rem; max-width:40ch }
+.links,time { margin-top:1.6rem }
+time { display:block; font:1rem/1.5 monospace; color:var(--accent) }
+section { padding:2rem 0 }
+@media(max-width:700px){
+    header,footer { padding:1.3rem 0; gap:.8rem }
+    header nav { order:3; width:100% }
+    nav:empty { display:none }
+    .hero { flex-direction:column; align-items:start; gap:2.5rem; padding:3rem 0 }
+    .art { width:min(75%,18rem); align-self:center }
+    footer { margin-top:1rem }
+}

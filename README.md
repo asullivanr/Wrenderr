@@ -1,0 +1,19 @@
+# Wrenderr
+
+Wrenderr is a self-hosted blog, homepage and file-sharing application. Each installation has one owner and its own site name, domain, branding and content. The [licensing goals](docs/licensing.md) are documented. A software license has yet to be adopted.
+
+**Milestone 0.5 · local review.** Build the single-container application and complete protected fresh setup using the [installation guide](INSTALLATION.md). Open [administration](docs/administration.md) for sign-in, device management and local password recovery. Use Appearance to edit the public homepage, configure independent themes and manage maintenance mode. Use the [File-bin](docs/file-bin.md) for uploads, private review and controlled sharing. Use [Writing and Media](docs/publishing.md) for Markdown posts and pages. No container image has been published. The [blog design study](design-preview.html) remains separate.
+
+## Project guide
+
+Start with the [contributor instructions](AGENTS.md) and [milestone 0.5 review checklist](docs/development.md#milestone-05-review).
+
+- [Specification](SPEC.md) and [release roadmap](ROADMAP.md)
+- [Architecture](ARCHITECTURE.md), [development](docs/development.md) and [changelog](CHANGELOG.md)
+- [Installation](INSTALLATION.md), [configuration](docs/configuration.md) and [security](SECURITY.md)
+- [Administration](docs/administration.md), [publishing](docs/publishing.md) and [themes](docs/themes.md)
+- [File-bin](docs/file-bin.md), [backups](docs/backups.md) and [future paste-bin](docs/paste-bin.md)
+
+
+
+

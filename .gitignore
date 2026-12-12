@@ -1,0 +1,17 @@
+/.work/
+/vendor/
+/node_modules/
+/storage/
+/bootstrap/cache/
+.env*
+*.sqlite*
+*.log
+/compose*.y*ml
+/compose*.json
+/wrenderr-data/
+app.key
+setup.token
+.wrenderr
+.fresh
+!/composer.json
+proxy.key

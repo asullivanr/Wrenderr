@@ -1,0 +1,6 @@
+set -euo pipefail
+umask 077
+runuser -u www-data -- php docker/storage.php
+runuser -u www-data -- php artisan migrate --force --no-interaction
+runuser -u www-data -- php artisan wrenderr:verify
+exec /usr/bin/supervisord -c /app/docker/supervisor.conf

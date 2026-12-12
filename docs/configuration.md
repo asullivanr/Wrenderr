@@ -1,0 +1,55 @@
+# Wrenderr - Configuration
+
+The installer maps configuration, database, files, media, branding, trash, themes, logs and backup directories. Infrastructure settings belong in the deployment environment. Site identity, timezone, appearance and sharing defaults belong in administration.
+
+The proposed scan interval is five minutes. Check for updates weekly by default. Keep analytics retention separate from activity log retention.
+
+## Implemented in 0.1
+
+The installer writes a JSON-formatted Compose file (valid YAML). Each host directory maps to the matching absolute path in the container. The targets are `/config`, `/database`, `/files`, `/media`, `/branding`, `/trash`, `/themes`, `/logs` and `/backups`.
+
+| Variable | Meaning |
+| --- | --- |
+| `WRENDERR_INSTANCE` | Required installer-generated identifier. Keep it with the matching `.wrenderr` markers on all nine mounts. |
+| `WRENDERR_TIMEZONE` | Optional timezone from PHP's timezone identifier list. Empty and invalid values stop startup. Defaults to the saved preference, then UTC. |
+
+To test an override, add `"WRENDERR_TIMEZONE": "Europe/Paris"` as a second entry in the service environment object, including the comma between entries. Recreate the service and run `php artisan wrenderr:verify` inside it to see the effective timezone. Remove that entry and recreate to return to the stored value. Setup always saves the selected preference.
+
+The installer places a single-use `.fresh` marker in configuration. Startup checks each mount and probes write access as www-data before consuming it. First boot creates `/config/app.key`, `/config/setup.token` and `/database/wrenderr.sqlite`. Later boots check database integrity and match the key fingerprint before migration. Keep SQLite on storage with local locking semantics. Never run two instances against the same directories.
+
+## Configuration sources
+
+| Source | Examples | Managed by |
+| --- | --- | --- |
+| Docker environment | Proxy settings, runtime options, explicitly supported preference overrides | Deployment operator |
+| Mounted configuration | Persistent application key, secret files and instance configuration | Installer and operator |
+| SQLite | Site identity, appearance, timezone and sharing defaults | Owner through the admin panel |
+
+For a preference that supports overrides, use the defined environment value first, then the stored preference, then the application default. Preserve the database value while an override is active. Removing the variable restores the saved preference on restart.
+
+Proposed behavior: mark overridden settings read-only in administration and show their source. Validate types and distinguish an explicit false or zero from an absent variable. Report invalid settings by name without exposing secrets. Document each supported variable alongside its implementation.
+
+## 0.2 access and session settings
+
+| Variable | Behavior |
+| --- | --- |
+| `WRENDERR_ACCESS` | Required. The installer writes `local` for loopback review. Use `pangolin` with the [proxy requirements](../SECURITY.md). Missing or unknown modes stop startup. |
+| `WRENDERR_PROXY_USER` | Exact expected Remote-User value, required in Pangolin mode. The proxy secret belongs in `/config/proxy.key`. |
+| `WRENDERR_IDLE_MINUTES` | Maximum inactivity between protected requests. Review default 60. |
+| `WRENDERR_MAX_MINUTES` | Maximum total time from sign-in. Review default 43200 (30 days). |
+
+Both durations accept whole minutes from 1 through 525600. The first limit reached ends access. Recreate the container to apply changes. Existing sessions are evaluated against the new limits. Changes cannot extend a cookie that a browser has already discarded.
+
+## 0.3 appearance
+
+The installation row keeps the site name and homepage mode in their original columns and stores the appearance settings as JSON in SQLite. The upgrade adds a nullable column. Until the first save, the application uses the existing name and mode with bundled presentation defaults. No new environment variables or mounts are required. Store theme fragments in the [themes mount](themes.md) and upload images through [Appearance](administration.md). No custom host directory is served directly.
+
+## 0.4 file storage and sharing
+
+The existing `/files` bind mount holds browser uploads and host imports in their actual folders. Keep it separate from all other mounts. The SQLite installation row stores scan frequency (5 minutes initially) and default expiration (never initially). The appearance settings hold separate disable-shares flags for maintenance and coming soon. The owner can change these through File-bin and Appearance. There are no new required environment variables.
+
+See [File-bin](file-bin.md) for scan timing, access policies and transfer limits. The two large upload locations accept 1030 MiB request bodies with a 1024 MiB PHP per-file limit. Allow sufficient temporary disk space and account for request limits at the proxy.
+
+## 0.5 publishing
+
+The entries, entry_slugs, entry_media and media tables store canonical Markdown, metadata, reserved addresses and media references. The existing `/media` mount holds image bytes under generated identifiers. Keep this mount private and separate from `/files`. Preview and publication use the same CommonMark configuration. Code highlighting is bundled locally at build time. No new runtime services, mounts or environment variables are required.

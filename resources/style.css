@@ -1,0 +1,21 @@
+@import "tailwindcss" source(none);
+@source "./views";
+
+@layer base {
+    :root { color-scheme: light dark; }
+    body { @apply bg-stone-100 text-slate-950 dark:bg-slate-950 dark:text-slate-100; }
+    label { @apply block text-sm font-medium; }
+    input, select { @apply mt-2 block w-full min-w-0 rounded-lg border border-slate-400 bg-white px-3 py-2.5 text-base font-normal dark:bg-slate-900 dark:border-slate-500; }
+    :focus-visible { @apply outline-3 outline-offset-2 outline-violet-500; }
+    button { @apply cursor-pointer; }
+}
+.panel { @apply rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900; }
+.editor :is(summary,h2) { @apply text-lg font-semibold; }
+.editor summary { cursor:pointer; }
+.editor details details summary { @apply text-sm font-medium wrap-anywhere; }
+.editor textarea { @apply mt-2 block w-full rounded-lg border border-slate-400 bg-white p-3 text-base font-normal dark:bg-slate-900 dark:border-slate-500; }
+.editor input[type=checkbox] { @apply inline-block size-5 align-middle m-0 mr-2 accent-violet-700; }
+.editor input[type=color] { @apply h-12 cursor-pointer p-1; }
+.editor .hint { @apply text-sm text-slate-600 dark:text-slate-300; }
+.editor .save { @apply rounded-lg bg-violet-700 text-white px-5 py-3 font-semibold hover:bg-violet-800; }
+.editor .secondary { @apply rounded-lg border border-slate-400 px-4 py-2.5 font-medium hover:bg-slate-400/15; }
