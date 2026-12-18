@@ -40,6 +40,7 @@ Artisan::command('wrenderr:reset-password', function () {
             'password_hash' => $hash, 'failures' => 0, 'retry_at' => 0,
         ]);
         DB::table('owner_sessions')->delete();
+        App\Activity::record('Owner password reset');
     });
     $this->info('Password changed. All devices signed out.');
 });
@@ -53,7 +54,16 @@ Artisan::command('wrenderr:scan {--incremental}', function () {
     $this->info('Scan complete.');
 });
 
+Schedule::call(fn () => App\Backups::due())->name('scheduled-backups')->everyMinute()->withoutOverlapping();
+
 Schedule::command('wrenderr:scan --incremental')->everyMinute()->when(function () {
     $site = DB::table('installation')->find(1);
     return $site->password_hash && time() >= $site->scanned_at + $site->scan_minutes * 60;
 })->withoutOverlapping();
+
+Schedule::call(function () {
+    App\Activity::maintain();
+    DB::table('installation')->where('id',1)->update(['scheduler_at'=>time()]);
+    App\Heartbeat::dispatch();
+    App\Releases::check();
+})->name('operations')->everyMinute()->withoutOverlapping(5);

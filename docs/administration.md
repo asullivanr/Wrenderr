@@ -1,5 +1,7 @@
 # Wrenderr - Administration
 
+Use [Backups](backups.md) in the admin navigation to create or download a ZIP, review schedules and inspect a trusted archive before restoring. A failed scheduled run shows a dashboard warning.
+
 ## Local review
 
 Open [the dashboard](http://127.0.0.1:8080/admin). Sign in with the owner password chosen during setup. No username is needed. Five failed attempts lock password sign-in across the installation for 15 minutes. A successful sign-in clears the count.
@@ -16,11 +18,16 @@ docker compose -f .work/compose.yaml exec wrenderr php artisan wrenderr:reset-pa
 
 Enter the new password twice at the hidden prompts. Use at least 12 characters and at most 72 bytes. Keep credentials out of command arguments. A successful reset clears the lockout and signs out all devices. There is no web reset endpoint.
 
-## Later milestones
+## Operations in 0.8
 
-The planned v1 sidebar groups content, file sharing, appearance and system settings. Use pinned shortcuts and a compact activity summary on the dashboard. Keep detailed logs and system information on their own pages.
+The dashboard links to recent events, retained totals and filtered work lists.
 
-Deleted records stay in the recycle bin until manually removed. Expiration disables public access without moving items to the bin.
+- **Activity logs** shows sign-ins, changes, transfers, scans, expiration, backups, release checks and application errors. Event times use the site timezone. The default window is 90 days.
+- **Analytics** counts successful GET views of the homepage, blog index, posts and pages, including unlocked and repeat reads. Transfers count once even through collections. Bytes use the requested size. HEAD, previews, redirects and password prompts add no views or downloads. No visitor identifiers are stored for analytics. The default is 30 UTC calendar days including today.
+- Choose 7, 30, 90 or 365 days, or indefinitely, on each page. Saving applies both current policies immediately. The scheduler repeats cleanup every minute. Earlier backup copies and emergency filesystem logs are separate. Link limits keep their own lifetime counts.
+- **Recycle bin** retains deleted items indefinitely. Filter by type, choose individual items or select a page, then restore or expand **Permanently delete** and confirm. Writing returns as drafts with slug history and media references. Files and collections return as private with quotas and expiry intact. Set a new password to resume password sharing. Media returns to the library. Expiration alone never moves an item here.
+- Permanent deletion releases names and removes associated bytes. Deleting a collection leaves its files intact. Deleting writing leaves library images intact. Selections are processed in order. A conflict can leave earlier selections completed. A changed File-bin digest blocks erasure. Inspect the host copy, restore privately and rescan before deciding what to keep.
+- **System information** shows versions, storage, scans, last successful backup since tracking began, and scheduler and worker timestamps. A heartbeat older than three minutes warrants checking the container. Mounts may share capacity. See [release settings](configuration.md#release-checks-in-08) to enable checks.
 
 ## Homepage and appearance in 0.3
 
@@ -29,7 +36,7 @@ Open [Appearance](http://127.0.0.1:8080/admin/appearance) after sign-in. The hom
 - **Coming soon** supports square artwork and an optional countdown in the effective site timezone. The countdown disappears at zero. Only the owner changes modes.
 - **Welcome** supports an introduction and selected links.
 - **Personal landing** uses the avatar, biography and featured links. Use sections for projects and social links.
-- **Blog** shows an editable empty state pending posts and the feed.
+- **Blog** shows an editable introduction and the published post list.
 
 Use one `Label | https://example.org` per line for navigation, footer, featured and section links. Only absolute HTTP and HTTPS destinations are supported. An empty footer text uses the site name. Choose light and dark backgrounds and accents with readable contrast against the fixed text colors. Public visitors can follow their system or save a light or dark preference in their own browser. The admin palette follows the system independently.
 
@@ -38,6 +45,6 @@ Branding accepts PNG, JPEG and WebP files up to 1 MiB and 4096 × 4096 per image
 **Maintenance** replaces the public page with HTTP 503 and a retry interval of one hour. Visitors see the notice instead of the selected mode, links, sections, countdown or mode artwork. The site identity, footer text, palette and theme remain visible. The owner can sign in, edit the notice or homepage and turn maintenance off. Health checks continue to run. Use the two Disable shares switches to control [file and collection access](file-bin.md) in each mode.
 
 
-## Writing and media in 0.5
+## Writing and media in 0.6
 
-See [Publishing](publishing.md) for Markdown, visibility, import and export, category filters, images and navigation. The writing editor and media library require the same owner session and proxy controls as the dashboard. Posts and pages can be visited directly after publication. The Blog homepage feed is planned for 0.6.
+See [Publishing](publishing.md) for Markdown, visibility, import and export, category filters, images and navigation. The writing editor and media library require the same owner session and proxy controls as the dashboard. Posts and pages can be visited directly after publication. The Blog homepage shares its feed with `/blog`.

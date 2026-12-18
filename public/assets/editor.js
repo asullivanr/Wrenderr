@@ -48,6 +48,7 @@ function insert(before,after='',fallback='') {
     source.dispatchEvent(new Event('input',{bubbles:true}));
 }
 const tools = {
+    file:['{{file:','}}','share-code'],
     heading:['## ','\n','Heading'],bold:['**','**','bold'],italic:['*','*','italic'],
     link:['[','](https://example.org)','link'],code:['\n```\n','\n```\n','code']
 };

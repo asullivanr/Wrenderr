@@ -55,7 +55,11 @@ final class Publication
             return app(Media::class)->image($token);
         }
         $html = Markdown::render($entry->markdown,$url.'/media/')['html'];
-        return response()->view('article',compact('prefs','entry','url','html')+['title'=>$entry->title])
+        $response = response()->view('article',compact('prefs','entry','url','html')+['title'=>$entry->title])
             ->header('X-Robots-Tag',$entry->status==='published' ? 'all':'noindex, nofollow');
+        if ($request->isMethod('get')) {
+            Activity::count($kind);
+        }
+        return $response;
     }
 }

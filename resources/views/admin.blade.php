@@ -9,7 +9,8 @@
     <script defer src="/assets/alpine.js"></script>
 </head>
 <body class="md:flex min-h-screen">
-<aside class="bg-slate-950 text-slate-100 p-5 flex flex-wrap items-center gap-4 md:sticky md:overflow-y-auto md:top-0 md:h-screen md:w-56 md:flex-col md:items-stretch">
+<a href="#main" class="skip-link">Skip to content</a>
+<aside class="md:flex-nowrap md:shrink-0 bg-slate-950 text-slate-100 p-5 flex flex-wrap items-center gap-4 md:sticky md:overflow-y-auto md:top-0 md:h-screen md:w-56 md:flex-col md:items-stretch">
     <div class="flex items-center gap-2 font-semibold text-lg">
         <svg aria-hidden="true" viewBox="0 0 40 40" class="size-8 text-violet-400" fill="currentColor">
             <path d="M2 4l14 13c6-1 7-9 15-5l7 5-6 1C30 36 14 35 9 23L2 4Z"/>
@@ -18,7 +19,7 @@
         </svg>Wrenderr
     </div>
     <nav class="flex flex-wrap md:grid gap-1 md:mt-6 text-sm order-3 w-full md:order-none">
-        @foreach (['/admin'=>'Dashboard', '/admin/writing'=>'Writing', '/admin/media'=>'Media', '/admin/files'=>'File-bin', '/admin/appearance'=>'Appearance', '/'=>'View website ↗'] as $path=>$label)
+        @foreach (['/admin'=>'Dashboard', '/admin/writing'=>'Writing', '/admin/media'=>'Media', '/admin/files'=>'File-bin', '/admin/appearance'=>'Appearance', '/admin/backups'=>'Backups', '/admin/bin'=>'Recycle bin', '/admin/activity'=>'Activity logs', '/admin/analytics'=>'Analytics', '/admin/system'=>'System information', '/'=>'View website ↗'] as $path=>$label)
             <a href="{{ $path }}" class="rounded-lg px-3 py-2 hover:bg-slate-800 {{ request()->getPathInfo() === $path ? 'bg-violet-500/25 text-violet-200' : '' }}" @if(request()->getPathInfo() === $path) aria-current="page" @endif>{{ $label }}</a>
         @endforeach
     </nav>
@@ -27,7 +28,7 @@
         <button class="text-sm px-3 py-2 hover:underline">Log out</button>
     </form>
 </aside>
-<main class="flex-1 min-w-0 mx-auto max-w-6xl p-5 md:p-10">
+<main id="main" tabindex="-1" class="wrap-anywhere flex-1 min-w-0 mx-auto max-w-6xl p-5 md:p-10">
     @if($prefs['maintenance'])
         <p role="status" class="mb-5 p-3 rounded-lg bg-amber-100 text-amber-950">Maintenance is on. Visitors see the maintenance notice.</p>
     @endif

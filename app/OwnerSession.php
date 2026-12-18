@@ -38,6 +38,27 @@ final class OwnerSession
             return redirect('/admin/login');
         }
         $request->attributes->set('ownerSession', $id);
-        return $next($request);
+        $response = $next($request);
+        if ($request->isMethod('post') && $response->getStatusCode()<400) {
+            $event = match ($request->route()->getActionName()) {
+                Appearance::class.'@save'=>'Appearance saved',
+                Media::class.'@upload'=>'Image uploaded',
+                Media::class.'@edit'=>'Image edited',
+                Media::class.'@remove'=>'Image moved to recycle bin',
+                FileBin::class.'@upload'=>'Files uploaded',
+                FileBin::class.'@collection'=>'Collection created',
+                FileBin::class.'@approve'=>'File approved',
+                FileBin::class.'@replace'=>'File replaced',
+                FileBin::class.'@update'=>'Share edited',
+                FileBin::class.'@settings'=>'Sharing settings changed',
+                Backups::class.'@schedule'=>'Backup scheduled',
+                Backups::class.'@stop'=>'Backup schedule stopped',
+                default=>null,
+            };
+            if ($event) {
+                Activity::record($event);
+            }
+        }
+        return $response;
     }
 }

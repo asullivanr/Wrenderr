@@ -33,7 +33,7 @@
             @php($page = $values['pages'][$key])
             <div x-show="mode === '{{ $key }}'" class="space-y-4">
                 <h3 class="font-semibold">{{ $label }}</h3>
-                @if($key==='blog')<p class="hint">This is the empty blog page. Posts and feeds are planned for later milestones.</p>@endif
+                @if($key==='blog')<p class="hint">This introduction appears above published posts at /blog and on the Blog homepage.</p>@endif
                 <label>Page title<input name="pages[{{ $key }}][title]" maxlength="150" value="{{ $page['title'] }}"></label>
                 <label>{{ $key==='personal' ? 'Biography' : 'Message' }}<textarea rows="3" name="pages[{{ $key }}][message]">{{ $page['message'] }}</textarea></label>
                 <label>Featured links<textarea name="pages[{{ $key }}][links]">{{ $page['links'] }}</textarea></label>

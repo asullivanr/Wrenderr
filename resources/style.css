@@ -9,6 +9,8 @@
     :focus-visible { @apply outline-3 outline-offset-2 outline-violet-500; }
     button { @apply cursor-pointer; }
 }
+.skip-link { @apply fixed top-3 left-3 z-50 rounded bg-slate-950 text-white p-3; }
+.skip-link:not(:focus) { @apply sr-only; }
 .panel { @apply rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900; }
 .editor :is(summary,h2) { @apply text-lg font-semibold; }
 .editor summary { cursor:pointer; }

@@ -8,11 +8,23 @@ final class Homepage
     {
         $prefs = Appearance::settings();
         $mode = $prefs['maintenance'] ? 'maintenance' : $prefs['mode'];
+        if (request()->is('blog') && !$prefs['maintenance']) {
+            abort_if($mode === 'coming-soon', 404);
+            $mode = 'blog';
+        }
         $page = $prefs['pages'][$mode] ?? [
             'title' => 'Under maintenance', 'message' => $prefs['notice'], 'links' => '', 'sections' => [],
         ];
+        $posts = $mode === 'blog' ? Feed::page() : null;
+        // Older installations may have saved the original empty-state message.
+        if ($posts && $page['message'] === 'No posts yet.') {
+            $page['message'] = '';
+        }
         $sections = collect($page['sections'])->where('enabled', true)->sortBy('position');
-        $response = response()->view('home', compact('prefs', 'mode', 'page', 'sections'));
+        $response = response()->view('home', compact('prefs', 'mode', 'page', 'sections', 'posts'));
+        if (!$prefs['maintenance'] && request()->isMethod('get')) {
+            Activity::count(request()->is('blog') ? 'blog':'home');
+        }
         return $prefs['maintenance'] ? $response->setStatusCode(503)->header('Retry-After', '3600') : $response;
     }
 

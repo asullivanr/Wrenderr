@@ -44,6 +44,7 @@ final class Admin
             ]);
             return 200;
         });
+        Activity::record(match ($status) { 200=>'Signed in', 429=>'Sign-in locked', default=>'Sign-in failed' });
         if ($status !== 200) {
             $message = $status === 429 ? 'Sign-in is locked. Try again in 15 minutes.' : 'Incorrect password.';
             return response()->view('login', compact('message'), $status);
@@ -55,6 +56,13 @@ final class Admin
     {
         return view('dashboard', [
             'prefs' => Appearance::settings(), 'title' => 'Dashboard',
+            'posts'=>DB::table('entries')->where('kind','post')->groupBy('status')
+                ->selectRaw('status, count(*) as total')->pluck('total','status'),
+            'pending'=>DB::table('shares')->where(['pending'=>true,'trashed'=>false])->count(),
+            'storage'=>FileBin::size(DB::table('shares')->where('missing',false)->sum('bytes')),
+            'recent'=>DB::table('activity')->orderByDesc('id')->limit(4)->get(),
+            'totals'=>Operations::totals(),
+            'backupFailed' => DB::table('backup_schedules')->where('failed',true)->exists(),
             'site' => DB::table('installation')->find(1, ['site_name', 'url']),
             'sessions' => DB::table('owner_sessions')->orderByDesc('seen')->get(['id', 'device', 'started', 'seen']),
             'current' => $request->attributes->get('ownerSession'),
@@ -64,6 +72,7 @@ final class Admin
     public function revoke(Request $request, int $id)
     {
         abort_unless(DB::table('owner_sessions')->where('id', $id)->delete(), 404);
+        Activity::record('Device revoked');
         if ($id === $request->attributes->get('ownerSession')) {
             return $this->logout($request);
         }
@@ -76,6 +85,7 @@ final class Admin
         if (!$request->is('admin/logout-all')) {
             $sessions->where('id', $request->attributes->get('ownerSession'));
         }
+        Activity::record($request->is('admin/logout-all') ? 'All devices signed out':'Signed out');
         $sessions->delete();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

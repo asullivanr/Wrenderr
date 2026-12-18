@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::withoutMiddleware('web')->group(function () {
     Route::get('/', [App\Homepage::class, 'show']);
+    Route::get('/blog', [App\Homepage::class, 'show']);
+    Route::get('/rss.xml', [App\Feed::class, 'rss']);
     Route::get('/palette.css', [App\Homepage::class, 'palette']);
     Route::get('/branding/{role}', [App\Homepage::class, 'image']);
 });
@@ -15,6 +17,7 @@ Route::get('/health', function () {
     return response('ready');
 })->withoutMiddleware('web');
 
+Route::post('/setup/backup',[App\Backups::class,'inspect'])->middleware('throttle:15,1');
 Route::get('/setup', [Setup::class, 'show']);
 Route::post('/setup', [Setup::class, 'store'])->middleware('throttle:15,1');
 Route::match(['get','post'],'/{section}/{slug}',[App\Publication::class,'read'])
@@ -30,6 +33,21 @@ Route::post('/{action}/{code}/{member?}',[App\Delivery::class,'handle'])
 Route::prefix('admin')->group(function () {
     Route::match(['get', 'post'], '/login', [App\Admin::class, 'login']);
     Route::middleware(App\OwnerSession::class)->group(function () {
+        foreach (['activity','analytics','system'] as $area) {
+            Route::get('/'.$area, [App\Operations::class,'index']);
+            Route::post('/'.$area, [App\Operations::class,$area==='system' ? 'releases':'retention']);
+        }
+        Route::get('/bin', [App\RecycleBin::class,'index']);
+        Route::post('/bin', [App\RecycleBin::class,'change']);
+        Route::prefix('backups')->controller(App\Backups::class)->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'create');
+            Route::post('/schedule', 'schedule');
+            Route::post('/stop/{id}', 'stop')->whereNumber('id');
+            Route::get('/download/{name}', 'download');
+            Route::post('/inspect','inspect');
+            Route::post('/restore','restore');
+        });
         Route::get('/', [App\Admin::class, 'dashboard']);
         Route::prefix('writing')->controller(App\Writing::class)->group(function () {
             Route::get('/', 'index');

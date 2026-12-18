@@ -188,6 +188,7 @@ final class Writing
             foreach ($available as $token) {
                 DB::table('entry_media')->insert(['entry_id'=>$id,'token'=>$token]);
             }
+            Activity::record(ucfirst($data['kind']).($entry ? ' edited':' created'));
             return $id;
         });
     }
@@ -196,6 +197,7 @@ final class Writing
     {
         abort_unless(DB::table('entries')->where(['id'=>$id,'revision'=>$request->integer('revision')])
             ->update(['status'=>'deleted','revision'=>DB::raw('revision + 1')]),409);
+        Activity::record('Writing moved to recycle bin');
         return redirect('/admin/writing')->with('notice','Moved to trash.');
     }
 }

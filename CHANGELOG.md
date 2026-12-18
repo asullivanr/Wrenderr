@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### 0.9.0-alpha.1 · awaiting owner review
+
+- Added keyboard-accessible links to skip navigation on public and admin pages. Kept the admin sidebar scrollable on short screens and named the Markdown preview region for assistive technology.
+- Added a clean installation rehearsal with Chrome touch and keyboard input, mobile layout checks and axe-core. See the [verification checklist](docs/development.md#milestone-09-review).
+- Documented and automated [0.8 upgrade and offline rollback](INSTALLATION.md#upgrade-a-local-08-review). Kept format 1 support for archives from the 0.7 and 0.8 review builds.
+
+### 0.8.0-alpha.1 · owner accepted
+
+- Added owner activity, independent retention and anonymous view and transfer totals. Back up and restore activity and counters separately.
+- Enabled SQLite foreign key enforcement so deleting shares also clears expiration records.
+- Added a filterable recycle bin with private restoration, confirmed deletion and protection for changed File-bin bytes.
+- Added system information, background heartbeats and optional GitHub version checks. Updates remain manual. See [administration](docs/administration.md#operations-in-08).
+
+### 0.7.0-alpha.1 · owner accepted
+
+- Added selective manual ZIP creation, owner downloads and independent daily, weekly and monthly schedules with retention.
+- Added setup and existing-site restore previews, SHA-256 verification, dependency checks, explicit replacement and session revocation.
+- Added PHP ZIP support and a schedule table. Reuse the existing backup mount. See [recovery instructions](docs/backups.md).
+
+### 0.6.0-alpha.1 · owner accepted
+
+- Added the paginated Blog homepage and /blog, featured ordering, and RSS 2.0 at /rss.xml with stable item identifiers.
+- Added live File-bin cards in Markdown preview and public entries. Review existing file references and published excerpts before upgrading.
+- Added discovery, visibility, redirect and file-card regression tests.
+
 ### 0.5.0-alpha.1 · local review
 
 - Added Writing for posts and standalone pages with live CommonMark preview, local syntax highlighting, Markdown import and export, nested category filters, tags and stale-edit checks.

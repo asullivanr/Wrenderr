@@ -13,9 +13,9 @@ Posts use `/blog/{slug}` and pages use `/pages/{slug}`. A blank slug is derived 
 | Unlisted | Direct access without a navigation listing or old-slug redirects. |
 | Password protected | A password prompt with no article title or content. Set a separate password of at least 8 characters and at most 72 bytes. |
 
-**Coming soon** hides posts and pages. **Maintenance** shows the maintenance notice with HTTP 503 and hides article media. The owner can still edit. Switch to Welcome, Personal or Blog in Appearance to test direct URLs. Moving an entry to trash removes public access immediately. Restoration is planned for 0.8.
+**Coming soon** hides posts and pages. **Maintenance** shows the maintenance notice with HTTP 503 and hides article media. The owner can still edit. Switch to Welcome, Personal or Blog in Appearance to test direct URLs. Moving an entry to trash removes public access immediately. Use the [Recycle bin](administration.md#operations-in-08) to recover a draft.
 
-Use slash-separated categories such as `Technology / Home lab` and comma-separated tags. A parent category filter includes its children. The tag filter matches a whole tag. Search matches titles, addresses and tags. Excerpts and the featured flag are saved for later display.
+Use slash-separated categories such as `Technology / Home lab` and comma-separated tags. A parent category filter includes its children. The tag filter matches a whole tag. Search matches titles, addresses and tags. Add an excerpt for the blog and RSS. Mark a post as featured to place it before ordinary posts in the blog.
 
 ## Markdown and preview
 
@@ -29,8 +29,20 @@ The editor and public page use one CommonMark renderer with GitHub-flavored tabl
 
 Use [Media](http://127.0.0.1:8080/admin/media) to upload, rename or update alternative text on JPEG, PNG, WebP and GIF files up to 5 MiB and 8192 pixels per side. You can also upload from the editor. Select **Image** to insert an existing item at the cursor. A cover is selected separately. Inserted Markdown stores the alternative text at the time of insertion. Update that text directly in the Markdown when needed.
 
-The syntax is `![Description](media:token)`, where the library supplies the token. Only media attached to the requested entry can load through that entry's URL. If the same image is used on multiple entries, it is accessible through each entry according to that entry's visibility. Media stays outside the File-bin. Unused items can be removed from the library. The bytes remain on the media mount. Entries in trash retain their references.
+The syntax is `![Description](media:token)`, where the library supplies the token. Only media attached to the requested entry can load through that entry's URL. If the same image is used on multiple entries, it is accessible through each entry according to that entry's visibility. Media stays outside the File-bin. Unused items can be removed from the library. The bytes remain on the media mount until permanently deleted in the Recycle bin. Entries in trash retain their references.
+
+## Blog and RSS
+
+Open [Blog](http://127.0.0.1:8080/blog) to see ten published posts per page, newest first within each group. Choose Blog in Appearance to show the same list at the site root. The Blog introduction applies to both addresses. The old default message “No posts yet.” appears only on an empty feed.
+
+[RSS](http://127.0.0.1:8080/rss.xml) lists the latest 20 published posts in publication order. Links use the origin saved at setup. Changing a slug preserves the item identifier. Only explicit excerpts are included, so a reader must open the entry to see its body and live cards. Standalone pages and restricted posts stay out of both lists. Coming soon returns 404 for both feed addresses. Maintenance returns 503. Copies saved by subscribers can outlive a visibility change.
+
+## Live file cards
+
+In Writing, select a File-bin share code or alias in the Markdown and choose **File card**, or type `{{file:example-config}}`. Review the preview and publish. Use backticks to show the syntax literally. Links and image descriptions do not expand cards.
+
+A card shares the file link with everyone who can read the entry. Prefer the permanent code because an alias can change or be reassigned. The link opens the current share, including its configured delivery behavior. Replacing the file updates the card on the next read. Password links show an unlock prompt without file details. Limited downloads require a separate action. Private, missing, expired, disabled, exhausted and trashed shares show **File unavailable**. Collections are unsupported.
 
 ## Later milestones
 
-The feed, RSS and live file cards are planned for 0.6. The Blog homepage remains an empty state in 0.5. A file placeholder such as `{{file:example-config}}` currently renders as text. Scheduled publishing, series, advanced Markdown features, external embeds and galleries are deferred beyond v1.
+Scheduled publishing, series, advanced Markdown features, external embeds and galleries are deferred beyond v1.

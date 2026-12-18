@@ -42,6 +42,9 @@
             </svg>
         @endif
     </div>
+    @if($posts)
+        @include('feed')
+    @endif
     @foreach($sections as $section)
         <section>
             {!! Theme::render('public', $theme, 'section', ['title'=>$section['title'], 'message'=>$section['message']]) !!}

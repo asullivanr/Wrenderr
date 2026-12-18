@@ -22,7 +22,6 @@ final class Appearance
                 'title' => $key === 'personal' ? $row->site_name : $label,
                 'message' => match ($key) {
                     'coming-soon' => 'This site is taking shape. Check back soon.',
-                    'blog' => 'No posts yet.',
                     default => '',
                 },
                 'links' => '',
@@ -57,7 +56,7 @@ final class Appearance
         return $links;
     }
 
-    public function save(Request $request)
+    public static function rules(): array
     {
         $links = ['nullable', 'string', 'max:2400', function ($field, $value, $fail) {
             try {
@@ -97,7 +96,12 @@ final class Appearance
             $rules[$role] = 'nullable|image|mimes:jpeg,png,webp|max:1024|dimensions:max_width=4096,max_height=4096';
             $rules['remove_'.$role] = 'sometimes|boolean';
         }
-        $data = $request->validate($rules);
+        return $rules;
+    }
+
+    public function save(Request $request)
+    {
+        $data = $request->validate(self::rules());
         $data['images'] = self::settings()['images'];
         foreach (self::IMAGES as $role => $label) {
             unset($data[$role], $data['remove_'.$role]);

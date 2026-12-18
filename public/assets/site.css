@@ -12,6 +12,8 @@ nav { gap:1.3rem }
 a { color:var(--accent); text-underline-offset:.28em; text-decoration-thickness:1px }
 a:hover { text-decoration-thickness:2px }
 a:focus-visible, select:focus-visible { outline:3px solid var(--accent); outline-offset:4px }
+.skip-link { position:fixed; top:1rem; left:1rem; z-index:50; background:var(--bg); padding:.6rem }
+.skip-link:not(:focus) { clip-path:inset(50%); width:1px; height:1px; overflow:hidden; padding:0 }
 .brand,footer> :first-child { margin-right:auto }
 .brand { font:bold 1.6rem/1.25 var(--heading); color:inherit; text-decoration:none; gap:.7rem }
 .brand img { max-width:7rem; height:2.5rem; object-fit:contain }
@@ -36,3 +38,14 @@ section { padding:2rem 0 }
     .art { width:min(75%,18rem); align-self:center }
     footer { margin-top:1rem }
 }
+
+.hero.blog { padding:clamp(2rem,5vw,4rem) 0 }
+.feed-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.8rem; padding:1rem 0; font-size:.94rem }
+.feed article { display:grid; grid-template-columns:10rem 1fr; gap:1rem; padding:2rem 0; border-top:1px solid var(--rule) }
+.feed time { margin:0; font-size:.93rem }
+.feed strong { font:600 .8rem/1.6 monospace; text-transform:uppercase; letter-spacing:.09em; margin-right:.8rem }
+.feed h2 { margin-top:.35rem; line-height:1.2 }
+.feed h2 a { color:var(--ink); text-decoration:none }
+.feed h2 a:hover { color:var(--accent); text-decoration:underline }
+.feed p { margin-top:.7rem }
+@media(max-width:700px){ .feed article { grid-template-columns:1fr; gap:.35rem; padding:1.4rem 0 } }

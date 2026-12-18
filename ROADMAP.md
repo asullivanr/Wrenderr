@@ -2,7 +2,7 @@
 
 Milestone numbers describe planned work. They are not published releases. The first deployment is optional at 0.3. The owner can wait until a later milestone.
 
-The owner accepted milestones through 0.4. Milestone 0.5 is ready for [local review](docs/development.md#milestone-05-review). Live Pangolin verification remains open before deployment. Work on 0.6 awaits approval.
+The owner accepted [0.8](docs/development.md#milestone-08-review) and authorized 0.9. The [0.9 verification build](docs/development.md#milestone-09-review) awaits owner review. Live Pangolin verification remains open before deployment.
 
 | Milestone | What should work |
 | --- | --- |

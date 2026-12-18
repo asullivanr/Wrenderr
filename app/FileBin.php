@@ -211,7 +211,8 @@ final class FileBin
         $input = $request->validate(['ids'=>'required|array|min:1','ids.*'=>'integer','action'=>'required|in:trash,expire']);
         $data = $input['action']==='trash' ? ['trashed'=>true,'visibility'=>'disabled'] : $this->expiry($request);
         if ($data) {
-            DB::table('shares')->whereIn('id',$input['ids'])->update($data);
+            FileStore::locked(fn () => DB::table('shares')->where('trashed',false)->whereIn('id',$input['ids'])->update($data));
+            Activity::record($input['action']==='trash' ? 'Shares moved to recycle bin':'Share expiry changed');
         }
         return redirect('/admin/files')->with('notice','Selection updated.');
     }

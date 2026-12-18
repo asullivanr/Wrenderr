@@ -22,6 +22,32 @@ final class Delivery
         return !$mode || !$prefs['disable_'.$mode] || in_array($item->override,[$mode,'both'],true);
     }
 
+    public function cards(array $codes): array
+    {
+        if (!$codes || !FileStore::ready()) {
+            return [];
+        }
+        $prefs = Appearance::settings();
+        $cards = [];
+        foreach (array_chunk(array_unique($codes), 400) as $batch) {
+            $items = DB::table('shares')->where('kind', 'file')
+                ->where(fn ($q) => $q->whereIn('code', $batch)->orWhereIn('alias', $batch))->get();
+            foreach ($items as $item) {
+                if (!$this->allowed($item, $prefs)) {
+                    continue;
+                }
+                $label = $item->visibility === 'password'
+                    ? 'Unlock password-protected file'
+                    : 'View file · '.$item->name.' · '.number_format($item->bytes).' bytes';
+                $cards[$item->code] = $label;
+                if ($item->alias !== null) {
+                    $cards[$item->alias] = $label;
+                }
+            }
+        }
+        return $cards;
+    }
+
     private function granted(Request $request, object $item): bool
     {
         return $item->visibility==='unlisted' || ($item->password_hash &&
@@ -100,6 +126,10 @@ final class Delivery
                 if (!$request->isMethod('head') && $action!=='preview') {
                     DB::table('shares')->where('id',$entry->id)->increment('downloads');
                 }
+            }
+            if (!$request->isMethod('head') && $action!=='preview') {
+                Activity::count('downloads',end($fresh)->bytes);
+                Activity::record('File downloaded');
             }
         });
         return self::stream($item,$stream,$action);

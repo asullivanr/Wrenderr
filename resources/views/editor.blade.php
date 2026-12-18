@@ -41,6 +41,7 @@
                 <button type="button" class="secondary italic" data-tool="italic">Italic</button>
                 <button type="button" class="secondary" data-tool="link">Link</button>
                 <button type="button" class="secondary" data-tool="code">Code</button>
+                <button type="button" class="secondary" data-tool="file" title="Use a File-bin code or alias">File card</button>
                 <button type="button" class="secondary" data-tool="media">Image</button>
             </div>
             <div class="grid lg:grid-cols-2">
@@ -50,7 +51,7 @@
                 </label>
                 <div class="p-4 min-w-0" id="preview-wrap">
                     <div class="text-sm font-medium flex gap-2 justify-between">Live preview <span class="hint" role="status" id="preview-status"></span></div>
-                    <div class="prose-body mt-2 overflow-auto min-h-72 h-[46vh]" id="preview" tabindex="0" aria-label="Markdown preview"></div>
+                    <div class="prose-body mt-2 overflow-auto min-h-72 h-[46vh]" id="preview" role="region" tabindex="0" aria-label="Markdown preview"></div>
                 </div>
             </div>
         </div>

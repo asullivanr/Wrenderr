@@ -61,6 +61,19 @@ export async function testWriting({origin,root,password,save,service,up}) {
         await page.screenshot({path:path.join(root,'writing.png'),fullPage:true});
         await page.setViewportSize({width:375,height:812});
         await fits(page);
+        const feeds=async (status=200)=>{
+            const output=[];
+            for(const url of ['/blog','/rss.xml']) {
+                const res=await get(url,status);
+                assert.ok(!res.headers()['set-cookie']);
+                output.push(await res.text());
+            }
+            return output;
+        };
+        const hidden=async ()=>{
+            for(const body of await feeds()) assert.doesNotMatch(body,/An evening on the trail|remove-me|blog\/lake|blog\/trail/);
+        };
+        await hidden();
         await get('/blog/trail',404);
         await get('/blog/trail/media/'+token,404);
         await get('/admin/media/'+token,302);
@@ -79,11 +92,20 @@ export async function testWriting({origin,root,password,save,service,up}) {
         assert.equal(await guest.locator('.prose-body strong').textContent(),'quiet');
         assert.equal(await guest.locator('.prose-body img').getAttribute('alt'),'The evening sky');
         assert.equal(await guest.locator('.prose-body .hljs-keyword').count(),1);
+        const firstFeed=await feeds();
+        for(const body of firstFeed) assert.match(body,/blog\/trail/);
         await field('slug').fill('lake');
         await commit();
         assert.ok((await get('/blog/trail',302)).headers().location.endsWith('/blog/lake'));
         console.log('Editor, safe preview, code highlighting, cover, draft protection, export and slug history passed');
 
+        const renamed=await feeds();
+        for(const body of renamed) {
+            assert.match(body,/blog\/lake/);
+            assert.doesNotMatch(body,/blog\/trail/);
+        }
+        assert.equal(firstFeed[1].match(/<guid.*?<\/guid>/)[0],renamed[1].match(/<guid.*?<\/guid>/)[0]);
+        await get('/blog/trail/media/'+token,404);
         await field('status').selectOption('password');
         await field('password').fill('entry-unique');
         await commit();
@@ -98,11 +120,13 @@ export async function testWriting({origin,root,password,save,service,up}) {
         await guest.getByRole('button',{name:'Read entry'}).click();
         await guest.locator('.prose-body').waitFor();
         await get('/blog/lake/media/'+token);
+        await hidden();
         await field('password').fill('entry-changed');
         await commit();
         await get('/blog/lake/media/'+token,404);
         await field('status').selectOption('unlisted');
         await commit();
+        await hidden();
         await get('/blog/lake');
         await get('/blog/trail',404);
         assert.ok(!(await (await get('/')).text()).includes('An evening on the trail'));
@@ -122,6 +146,17 @@ export async function testWriting({origin,root,password,save,service,up}) {
         await field('status').selectOption('published');
         await commit();
         assert.match(await (await get('/')).text(),/href="\/pages\/notes"/);
+        await field('slug').fill('field-notes');
+        await commit();
+        assert.ok((await get('/pages/notes',302)).headers().location.endsWith('/pages/field-notes'));
+        await get('/pages/notes/media/'+token,404);
+        await field('status').selectOption('unlisted');
+        await commit();
+        await get('/pages/notes',404);
+        assert.doesNotMatch(await (await get('/')).text(),/field-notes/);
+        await field('slug').fill('notes');
+        await field('status').selectOption('published');
+        await commit();
         await get('/pages/notes/media/'+token);
         await get('/pages/notes/media/'+'f'.repeat(32),404);
         await visit('/admin/files');
@@ -134,11 +169,16 @@ export async function testWriting({origin,root,password,save,service,up}) {
             await page.getByRole('button',{name:'Save changes'}).first().click();
             await page.getByText('Appearance saved.',{exact:false}).waitFor();
         };
+        await saveMode('blog');
+        assert.match(await (await get('/')).text(),/No posts yet/);
         await saveMode('coming-soon');
+        await feeds(404);
         await get('/pages/notes',404);
+        await get('/pages/field-notes',404);
         await get('/blog/lake/media/'+token,404);
         await page.getByLabel('Replace the homepage',{exact:false}).check();
         await saveMode('welcome');
+        await feeds(503);
         await get('/pages/notes',503);
         await get('/pages/notes/media/'+token,404);
         await page.getByLabel('Replace the homepage',{exact:false}).uncheck();
@@ -160,10 +200,51 @@ export async function testWriting({origin,root,password,save,service,up}) {
         await get(pathToEntry+'/export',404,page.request);
         console.log('Markdown round trip, page navigation, media isolation and maintenance passed');
 
+        await hidden();
+        for(let i=0;i<11;i++) {
+            const created=await submit('/admin/writing',{...post,slug:'story-'+i,title:'Story & <'+i+'>',
+                featured:i===0?'1':'0',excerpt:'A <b>plain</b> summary & more'});
+            assert.equal(created.status(),302);
+        }
+        await visit('/admin/appearance');
+        await saveMode('blog');
+        for(const url of ['/','/blog']) {
+            await guest.goto(base+url);
+            const links=guest.locator('.feed h2 a');
+            assert.equal(await links.count(),10);
+            assert.equal(await links.first().textContent(),'Story & <0>');
+            assert.equal(await links.nth(1).textContent(),'Story & <10>');
+            await fits(guest);
+            if(url==='/blog') await guest.screenshot({path:path.join(root,'feed-mobile.png')});
+            await guest.getByRole('link',{name:'Next',exact:true}).click();
+            assert.equal(await links.count(),1);
+            assert.equal(await links.first().textContent(),'Story & <1>');
+        }
+        await get('/blog?page=3',404);
+        await page.setViewportSize({width:1200,height:900});
+        await visit('/blog');
+        await fits(page);
+        await page.screenshot({path:path.join(root,'feed.png')});
+        const rss=await get('/rss.xml');
+        assert.match(rss.headers()['content-type'],/application\/rss\+xml/);
+        const items=await page.evaluate(xml=>Array.from(new DOMParser().parseFromString(xml,'application/xml')
+            .querySelectorAll('rss channel item'),item=>['title','link','description'].map(key=>item.querySelector(key).textContent)),await rss.text());
+        assert.equal(items.length,11);
+        assert.deepEqual(items[0],['Story & <10>','https://example.org/blog/story-10','A &lt;b&gt;plain&lt;/b&gt; summary &amp; more']);
+        for(let i=11;i<21;i++) {
+            assert.equal((await submit('/admin/writing',{...post,slug:'story-'+i,title:'Story '+i})).status(),302);
+        }
+        const latest=await (await get('/rss.xml')).text();
+        assert.equal(latest.match(/<item>/g).length,20);
+        assert.doesNotMatch(latest,/story-0</);
+        for(const url of ['/blog','/rss.xml']) assert.equal((await guest.request.head(base+url)).status(),200);
+        console.log('Featured pagination, mobile layout, RSS XML, stable IDs and discovery restrictions passed');
+
         fs.writeFileSync(path.join(root,'config/proxy.key'),randomBytes(32).toString('hex'));
         service.environment.WRENDERR_ACCESS='pangolin';
         service.environment.WRENDERR_PROXY_USER='owner';
         save(); up(); base=origin();
+        await feeds();
         await get('/admin/writing',403);
         await get('/admin/media/'+token,403);
         await get('/pages/notes');

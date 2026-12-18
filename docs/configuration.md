@@ -50,6 +50,27 @@ The existing `/files` bind mount holds browser uploads and host imports in their
 
 See [File-bin](file-bin.md) for scan timing, access policies and transfer limits. The two large upload locations accept 1030 MiB request bodies with a 1024 MiB PHP per-file limit. Allow sufficient temporary disk space and account for request limits at the proxy.
 
-## 0.5 publishing
+## 0.7 backups
+
+The existing /backups mount holds private ZIPs. SQLite stores the schedules, retention counts, next runs, tracked archive names and success or failure status in backup_schedules. No new environment variables are required. The scheduler uses the effective timezone. A configuration restore changes the saved timezone without overriding WRENDERR_TIMEZONE. [Backup scope](backups.md) describes which settings travel with an archive.
+
+## 0.6 publishing
 
 The entries, entry_slugs, entry_media and media tables store canonical Markdown, metadata, reserved addresses and media references. The existing `/media` mount holds image bytes under generated identifiers. Keep this mount private and separate from `/files`. Preview and publication use the same CommonMark configuration. Code highlighting is bundled locally at build time. No new runtime services, mounts or environment variables are required.
+
+## Release checks in 0.8
+
+In **System information**, enter a trusted public GitHub repository as `owner/repository`. No official source has been designated. Leave the field empty to keep checks off. The scheduler checks weekly by default. Daily and six-hour intervals are also available. **Save and check now** requests an immediate check when configured.
+
+Wrenderr reads `version.json` on the default branch through the GitHub contents API. Use a JSON object under 64 KiB. The example below illustrates the proposed format with fictional versions. Only list versions with available images.
+
+```json
+{
+  "stable": "1.0.0",
+  "beta": "1.1.0-beta.1",
+  "development": "1.2.0-alpha.1",
+  "versions": ["1.0.0", "1.1.0-beta.1", "1.2.0-alpha.1"]
+}
+```
+
+A channel selects its named value in the versions list. Pinned selects the exact version you enter. A missing pin, invalid file or failed request leaves the previous successful result for that selection visible alongside an error. Changing the selection or source clears the old result. Release settings and retention policies persist in SQLite on this installation. No image is pulled or installed by the checker.

@@ -25,7 +25,7 @@ export function install(paths, output, port = 8080) {
     }
     fs.writeFileSync(path.join(paths.config, '.fresh'), id, {flag:'wx'});
     const service = {
-        image: 'wrenderr:0.5.0-alpha.1',
+        image: 'wrenderr:0.9.0-alpha.1',
         build: {context: fileURLToPath(new URL('.', import.meta.url)).replaceAll('$', '$$$$')},
         pull_policy: 'never',
         ports: ['127.0.0.1:' + port + ':8080'],

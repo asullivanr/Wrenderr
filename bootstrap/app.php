@@ -12,8 +12,20 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontFlash(['password', 'password_confirmation', 'setup_token']);
+        // A restore preview is a POST. Send form errors back to a page the browser can reload.
+        $exceptions->render(function (\Illuminate\Validation\ValidationException $error, \Illuminate\Http\Request $request) {
+            if ($request->is('setup','setup/backup')) {
+                $error->redirectTo('/setup');
+            } elseif ($request->is('admin/backups','admin/backups/*')) {
+                $error->redirectTo('/admin/backups');
+            }
+        });
         $exceptions->report(function (Throwable $error) {
-            error_log(date('c').' '.get_class($error).PHP_EOL, 3, '/logs/application.log');
+            try {
+                App\Activity::record('Application error');
+            } catch (Throwable) {
+                error_log(date('c').' '.get_class($error).PHP_EOL, 3, '/logs/application.log');
+            }
             return false;
         });
     })->create();

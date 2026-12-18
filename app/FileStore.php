@@ -27,7 +27,7 @@ final class FileStore
         }
     }
 
-    private static function valid(string $part): bool
+    public static function valid(string $part): bool
     {
         return $part !== '' && mb_check_encoding($part, 'UTF-8')
             && !preg_match('~^\.|[\\\\/:\x00-\x1f<>?"*|]|[ .]$~D', $part)
@@ -160,12 +160,12 @@ final class FileStore
                 DB::transaction(function () use ($found,$stored) {
                     $gone = $stored->reject(fn ($row) => isset($found[$row->path]));
                     foreach ($found as $path=>$data) {
-                        if ($data === false) {
+                        if ($stored->get($path)?->trashed || $data === false) {
                             continue;
                         }
                         $row = $stored->get($path);
                         if (!$row) {
-                            $matches = $gone->where('identity', $data['identity'])->where('digest', $data['digest']);
+                            $matches = $gone->where('trashed',false)->where('identity', $data['identity'])->where('digest', $data['digest']);
                             if ($matches->count() === 1) {
                                 $row = $matches->first();
                                 $gone->forget($row->path);
@@ -183,12 +183,14 @@ final class FileStore
                     foreach ($gone as $row) {
                         DB::table('shares')->where('id',$row->id)->update(['missing'=>true]);
                     }
+                    Activity::record('Storage scanned');
                     DB::table('installation')->where('id',1)->update(['scanned_at'=>time(),'scan_failed'=>false]);
                 });
             });
             return true;
         } catch (\Throwable) {
             DB::table('installation')->where('id',1)->update(['scan_failed'=>true]);
+            Activity::record('Storage scan failed');
             return false;
         }
     }

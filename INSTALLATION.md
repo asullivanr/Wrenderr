@@ -1,4 +1,4 @@
-# Wrenderr - Local installation for 0.5
+# Wrenderr - Local installation for 0.9
 
 Use Docker Desktop with Linux containers and Node.js 24 on Windows. PHP, Composer and the frontend build run in Docker. Run the commands from the project root in PowerShell. Keep this development build on loopback. The installer selects local access and binds only to 127.0.0.1.
 
@@ -27,9 +27,14 @@ docker compose -f .work/compose.yaml ps
 
 The generated file includes absolute paths. Use separate empty directories outside source control for custom mappings. Keep the file and the original directories together for subsequent starts. The default interactive paths are under `wrenderr-data`.
 
-## Upgrade a local 0.4 review
+## Upgrade a local 0.8 review
 
-Keep the existing Compose file, instance ID and all mounts. Change the image to `wrenderr:0.5.0-alpha.1` and retain `"WRENDERR_ACCESS": "local"` in the service environment only when using the loopback binding above. Build and start with the same Compose up command as for a fresh installation. The additional migration preserves the original password hash and selected homepage mode while adding entries, slug history and media references. No additional mounts are required. See [Publishing](docs/publishing.md). Skip setup. See [administration](docs/administration.md) for recovery and [proxy requirements](SECURITY.md) before considering any other network configuration.
+1. Finish edits and downloads. Stop the original Compose project with the down command below, using its own file and project name. Save a private offline copy of the Compose file and all nine mount directories together, including hidden files. Keep the original 0.8 image available. A [selective ZIP](docs/backups.md) omits the application key and cannot replace this copy.
+2. Keep the instance ID, paths, loopback binding and local access setting. Change the image in the existing Compose file to `wrenderr:0.9.0-alpha.1`. Check that the build context points to the updated checkout. Use the first-run Compose up and ps commands with that file. Skip the installer and setup.
+3. Sign in with the existing password. Check System information for the new version and allow two minutes for the scheduler and worker timestamps. Check a known file, a published page and the preview of a trusted backup. If setup appears unexpectedly, stop immediately and verify the mounts.
+4. To roll back, stop the service, preserve the failed state separately and restore the complete stopped copy to the original paths. Start the original Compose file with the original image using the no-build command below. Changes made after the offline copy will be absent. Never run both versions against the same data.
+
+See [administration](docs/administration.md) for password recovery and [proxy requirements](SECURITY.md) before considering any other network configuration.
 
 ## Repeat startup and troubleshooting
 
@@ -48,7 +53,7 @@ If startup fails, read the named error and check the [mounts and environment](do
 
 ZimaOS has not been tested. No registry image has been published. A Linux host needs its own absolute paths, a locally built image or transferred matching tag and private directories writable by www-data (UID 33 in this image). The installer creates private directories as the invoking user. Check ownership of directories and marker files before starting. When importing into a custom application interface, preserve the bind targets, instance identifier and disabled host-path creation. A Windows build context will not resolve on that host. Keep access private until proxy and owner authentication are verified on the target host.
 
-Backup import belongs to [milestone 0.7](docs/backups.md).
+For a fresh recovery, copy the trusted ZIP into the new backups directory after installation, then choose **Restore from a backup** on the setup page. See [Backups and restoration](docs/backups.md).
 
 
 

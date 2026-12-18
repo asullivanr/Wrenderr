@@ -122,7 +122,7 @@ Tests use disposable mounts and simulated host copies. No SSH server is required
 
 ## Milestone 0.5 review
 
-**Status** — 0.5.0-alpha.1 passed local checks. Awaiting owner review. Stop before 0.6.
+**Status** — 0.5.0-alpha.1 passed local checks. Owner authorized moving on to 0.6.
 
 - [x] Upgrade from 0.4 with the existing key, sample file and owner access. Recreate the container and verify entry and media persistence.
 - [x] Create posts and pages, preview Markdown, check highlighted code, tables, unsafe input handling and media insertion, and review desktop and mobile-width rendering.
@@ -143,6 +143,113 @@ node tests/install.mjs --no-build
 ```
 
 See [Publishing](publishing.md) for the review workflow. Testing used disposable data on Docker Desktop, simulated proxy headers and headless Chrome. Actual Pangolin, ZimaOS, assistive technology, physical mobile devices and maximum-size media remain untested. Blog feed, RSS and live file embeds are reserved for 0.6.
+
+## Milestone 0.6 review
+
+**Status** — 0.6.0-alpha.1 passed local checks. The owner completed testing and accepted 0.6.
+
+- [x] Upgrade a disposable 0.5 installation, verify key, sample file and owner access, then check publication after container replacement.
+- [x] Check the Blog homepage and /blog for empty and populated lists, featured ordering, pagination and desktop and mobile-width layout.
+- [x] Parse RSS in Chrome. Verify absolute links, escaping, publication order and stable identifiers after a slug change.
+- [x] Check restricted entries, slug history, media, navigation, coming soon and maintenance. Verify anonymous feed reads without cookies and simulated proxy isolation.
+- [x] Exercise file cards in preview and publication, including private, password, disabled, expired, limited, exhausted and replaced files.
+- [x] Repeat installation, File-bin, appearance, session and browser regression checks.
+
+Use Docker Desktop and the Chrome prerequisite from 0.2. Run from the project root. The upgrade test requires the local 0.5.0-alpha.1 image. Omit --upgrade for a fresh installation.
+
+```powershell
+node tests/install.mjs --writing --upgrade
+node tests/install.mjs --files --no-build
+node tests/install.mjs --appearance --no-build
+node tests/install.mjs --admin --no-build
+node tests/install.mjs --browser --no-build
+node tests/install.mjs --no-build
+```
+
+Follow [Publishing](publishing.md#blog-and-rss) to review the ten-post page size, featured ordering, twenty-item RSS limit and explicit excerpts. Tests used isolated mounts and headless Chrome. Live Pangolin, ZimaOS, dedicated RSS readers, physical mobile devices and assistive technology remain unverified.
+
+## Milestone 0.7 review
+
+**Status** — Owner accepted 0.7.0-alpha.1 and authorized 0.8.
+
+- [x] Upgrade from the 0.6 image with the original owner password, key and sample file. Check the Backups page at 360px in dark Chrome.
+- [x] Verify authenticated download bytes, anonymous denial, CSRF rejection, invalid components, invalid paths, unsupported version, damaged checksum and simulated proxy denial.
+- [x] Run daily, weekly and monthly schedules with forced due times. Verify independent retention, manual archive survival, stop, missing marker failure and dashboard alert.
+- [x] Check metadata-only recovery with absent bytes, preservation of unselected settings, stale preview denial, password hash selection, device sign-out and full data restoration.
+- [x] Import into fresh mounts with the setup token, reject a missing image dependency, sign in with a new password and verify key and file retention after replacement.
+- [x] Run PHP syntax checks and the installation, browser, session, appearance, File-bin and publishing regressions.
+
+Use Docker Desktop and the Chrome prerequisite from 0.2. From the root, build the image and run the tests below. The upgrade case uses the local wrenderr:0.6.0-alpha.1 image. Tests use disposable directories under .work and isolated Compose projects.
+
+```powershell
+docker build -q -t wrenderr:0.7.0-alpha.1 .
+node tests/install.mjs --backups --upgrade --no-build
+node tests/install.mjs --writing --no-build
+node tests/install.mjs --files --no-build
+node tests/install.mjs --appearance --no-build
+node tests/install.mjs --admin --no-build
+node tests/install.mjs --browser --no-build
+node tests/install.mjs --no-build
+```
+
+Follow [Backups and restoration](backups.md) to review component boundaries, schedule defaults and recovery on a separate site. The first format 1 writer shipped in the 0.7 review build. The longer-term compatibility window remains open. Real calendar intervals, large archives, process interruption during restore, ZimaOS, live Pangolin and physical mobile devices remain unverified.
+
+## Milestone 0.8 review
+
+**Status** — Owner tested and accepted 0.8.0-alpha.1 and authorized 0.9.
+
+- [x] Keep the 0.7 key, owner access and sample file, and preview a configuration backup created by the 0.7 image.
+- [x] Check activity privacy, login failure, independent retention, repeated expiration processing, anonymous views, HEAD exclusion and transfer totals.
+- [x] Filter the recycle bin, restore a draft and private file, reject unconfirmed deletion, preserve externally changed bytes, and remove files, collection membership, expiration records, media and a page.
+- [x] Exercise anonymous denial, CSRF and Chrome dark-mode layout at 360px across the four pages.
+- [x] Verify mocked GitHub channels and failures, selective activity and counter recovery, scheduler and worker timestamps, pin persistence and simulated proxy denial on fresh and upgraded installations.
+- [x] Run PHP syntax checks and the installation, session, browser, appearance, File-bin, writing and backup regressions.
+
+Use Docker Desktop and the Chrome prerequisite from 0.2. From the project root, run these isolated checks. The upgrade run requires the local wrenderr:0.7.0-alpha.1 image.
+
+```powershell
+docker build -q -t wrenderr:0.8.0-alpha.1 .
+node tests/install.mjs --operations --upgrade --no-build
+node tests/install.mjs --operations --no-build
+node tests/install.mjs --backups --no-build
+node tests/install.mjs --writing --no-build
+node tests/install.mjs --files --no-build
+node tests/install.mjs --appearance --no-build
+node tests/install.mjs --admin --no-build
+node tests/install.mjs --browser --no-build
+node tests/install.mjs --no-build
+```
+
+Review [Operations](administration.md#operations-in-08) and the [proposed release file](configuration.md#release-checks-in-08). No official repository was configured. Live GitHub checks, real weekly intervals, large event volumes, ZimaOS, live Pangolin, physical mobile devices and assistive technology remain unverified.
+
+## Milestone 0.9 review
+
+**Status** — 0.9.0-alpha.1 awaits owner review. The 0.8 installation stays separate.
+
+- [x] Rehearse the [installation guide](../INSTALLATION.md) with the generated Compose bindings on port 8080, a unique project and fresh directories. Submit setup in Chrome, verify the setup lock, sign in, replace the container and check the installed version.
+- [x] Upgrade a stopped 0.8.0-alpha.1 site with its owner password, key, sample file and configuration archive. Preview that archive, exercise operations and roll back using the saved Compose file and offline copies of all nine mounts. Verify the old version, sign-in, setup lock, key and file.
+- [x] Test the scheduled probe, web outage, replacement, invalid configuration, missing and read-only mounts, missing database and missing or mismatched key. Restore the originals and verify startup.
+- [x] Check touch setup, keyboard sign-in and skip links. Scan the homepage, blog and eleven admin screens with details expanded at 320 × 740 in light mode and 390 × 844 and 812 × 375 in dark mode. Verify viewport width and horizontal fit. Chrome used reduced motion and axe-core WCAG 2.0 and 2.1 A and AA tags. Setup and login were scanned at 320px.
+- [x] Verify damaged archive rejection, scheduled retention, selective and full restoration on an existing site and setup import on fresh mounts. Check media dependencies, key preservation and simulated proxy denial.
+- [x] Test owner session expiration and revocation, lockout, local password reset, prior password rejection and simulated proxy enforcement.
+- [x] Run PHP syntax checks and the browser, appearance, File-bin and publishing suites.
+
+Use Docker Desktop, Chrome and Node.js 24 from the project root. Keep port 8080 free for the rehearsal. The upgrade test needs the existing local wrenderr:0.8.0-alpha.1 image. The rehearsal builds the new image. Each run uses disposable data under .work and stops its own project.
+
+```powershell
+npm.cmd install --prefix .work/browser --no-audit --no-fund --ignore-scripts playwright-core axe-core
+node tests/install.mjs --rehearsal
+node tests/install.mjs --operations --upgrade --no-build
+node tests/install.mjs --no-build
+node tests/install.mjs --backups --no-build
+node tests/install.mjs --admin --no-build
+node tests/install.mjs --browser --no-build
+node tests/install.mjs --appearance --no-build
+node tests/install.mjs --files --no-build
+node tests/install.mjs --writing --no-build
+```
+
+For owner review, press Tab then Enter on the dashboard to skip navigation. Check the Writing preview and reach System information in landscape. Review the [rollback instructions](../INSTALLATION.md#upgrade-a-local-08-review). Automated checks cover selected page states. Physical devices, screen readers, live Pangolin, ZimaOS and power loss during restore remain unverified. The release repository, license and long-term archive support window remain open.
 
 ## First public preview
 

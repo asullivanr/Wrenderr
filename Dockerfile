@@ -13,8 +13,8 @@ RUN npx @tailwindcss/cli -i resources/style.css -o /assets/style.css --minify &&
 RUN npx esbuild resources/markdown.js --bundle --minify --outfile=/assets/markdown.js
 
 FROM php:8.4-fpm-bookworm AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends nginx supervisor curl util-linux \
-    && rm -rf /var/lib/apt/lists/* && docker-php-ext-install pcntl \
+RUN apt-get update && apt-get install -y --no-install-recommends nginx supervisor curl util-linux libzip-dev \
+    && rm -rf /var/lib/apt/lists/* && docker-php-ext-install pcntl zip \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && echo 'zend.exception_ignore_args=On' > "$PHP_INI_DIR/conf.d/privacy.ini" \
     && echo '[www]\nlisten = 127.0.0.1:9000\naccess.log = /dev/null' > /usr/local/etc/php-fpm.d/zz-wrenderr.conf

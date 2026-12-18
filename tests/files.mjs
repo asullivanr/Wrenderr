@@ -26,7 +26,7 @@ export async function testFiles({origin,root,password,save,service,up,exec}) {
         await page.goto(base+'/admin');
         await page.getByLabel('Owner password').fill(password);
         await page.keyboard.press('Enter');
-        await page.getByRole('link',{name:'File-bin'}).click();
+        await page.getByRole('link',{name:'File-bin',exact:true}).click();
         assert.equal((await get('/admin/files',200,request)).status(),200);
         const token=await page.locator('input[name=_token]').first().inputValue();
         const uploadButton=page.getByRole('button',{name:'Upload',exact:true});
@@ -86,6 +86,16 @@ export async function testFiles({origin,root,password,save,service,up,exec}) {
         const denied=async key=>{
             for (const route of ['f','preview','raw','d']) await get('/'+route+'/'+key,404);
         };
+        const markdown='{{file:picture}} {{file:once}} {{file:locked}} {{file:gallery}}\n\n`{{file:literal}}`';
+        const write=async (suffix,fields)=>request.post(base+'/admin/writing'+suffix,{
+            form:{_token:token,markdown,...fields},maxRedirects:0
+        });
+        assert.equal((await write('',{kind:'post',status:'published',title:'Cards',slug:'cards'})).status(),302);
+        const cards=async ()=> (await (await get('/blog/cards')).text()).split('class="prose-body">')[1].split('</div>')[0];
+        const unavailable=await cards();
+        assert.match(unavailable,/File unavailable/);
+        assert.match(unavailable,/<code>\{\{file:literal\}\}<\/code>/);
+        assert.doesNotMatch(unavailable,/picture|Internal detail/);
         await denied('picture');
         await get('/admin/files/'+id+'/preview',200,request);
         await edit(id,'picture',{folder:'../config'},422);
@@ -97,6 +107,9 @@ export async function testFiles({origin,root,password,save,service,up,exec}) {
         const details=await (await get('/f/picture')).text();
         assert.ok(details.includes('/preview/picture') && !details.includes('Internal detail'));
         assert.ok(gif.equals(await (await get('/preview/picture')).body()));
+        const preview=await (await write('/preview',{})).json();
+        assert.match(preview.html,/href="\/f\/picture"/);
+        assert.match(await cards(),/picture\.gif/);
         await edit(id,'picture',{cap:'2'});
         await get('/preview/picture',404);
         assert.equal((await anon.request.head(base+'/d/picture')).status(),200);
@@ -107,6 +120,7 @@ export async function testFiles({origin,root,password,save,service,up,exec}) {
         console.log('Concurrent uploads, conflict rename, folders, private access, preview and caps passed');
 
         await edit(second,'once',{cap:'1'});
+        for(let n=0;n<2;n++) assert.match(await cards(),/href="\/f\/once"/);
         const once=await (await get('/f/once')).text();
         const csrf=once.match(/name="_token" value="([^"]+)"/)[1];
         for(const route of ['d','raw','preview']) await get('/'+route+'/once',404);
@@ -114,6 +128,9 @@ export async function testFiles({origin,root,password,save,service,up,exec}) {
         assert.deepEqual(responses.map(r=>r.status()).sort(),[200,404]);
         await denied('once');
         await edit(third,'locked',{visibility:'password',password:'review-pass'});
+        const locked=await cards();
+        assert.match(locked,/Unlock password-protected file/);
+        assert.doesNotMatch(locked,/locked\.gif|once/);
         await get('/raw/locked',404);
         const prompt=await (await get('/f/locked')).text();
         assert.ok(!prompt.includes('locked.gif'));
@@ -125,10 +142,12 @@ export async function testFiles({origin,root,password,save,service,up,exec}) {
         await get('/d/locked',404);
         await edit(third,'locked',{visibility:'disabled'});
         await denied('locked');
+        assert.doesNotMatch(await cards(),/locked/);
         await edit(third,'locked',{duration:'custom',until:'2001-01-01T01:00'});
         await denied('locked');
         console.log('Single-use race, password grants, rotation, disabling and expiry passed');
 
+        assert.doesNotMatch(await cards(),/locked/);
         const created=await post('collection',{name:'Pictures'});
         const group=Number(created.headers().location.split('/').pop());
         await edit(group,'gallery',{'members[]':id,name:'Pictures',cap:'1'});
@@ -143,6 +162,9 @@ export async function testFiles({origin,root,password,save,service,up,exec}) {
         await denied('gallery/'+id);
         await get('/f/gallery',404);
         await post(id+'/replace',{replacement:{name:'new.txt',mimeType:'text/plain',buffer:Buffer.from('<b>new version</b>')}},302,true);
+        assert.match(await cards(),/18 bytes/);
+        assert.doesNotMatch(await cards(),/gallery/);
+        console.log('Live file cards, preview, locked metadata, denial, quotas and replacement passed');
         assert.equal(await (await get('/d/picture')).text(),'<b>new version</b>');
         assert.ok((await get('/raw/picture')).headers()['content-type'].startsWith('text/plain'));
         await get('/preview/picture',404);

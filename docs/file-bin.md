@@ -6,7 +6,7 @@ Sign in and open [File-bin](http://127.0.0.1:8080/admin/files). Choose files, dr
 
 A same-folder conflict creates a numbered name such as `photo (2).gif`. Identical contents and matching names in different folders are allowed. Open an item to rename it, move it by changing the folder, edit its tags, public description and private notes, or explicitly replace the contents. Replacement overwrites the original file, preserving its ID, alias, access rules and download count. Keep your own copy of important data.
 
-Search checks name, path, alias, tags, description and notes. Filter by state and sort by newest, name, folder, size or downloads. The indexed size includes retained files in trash and excludes missing files. Select rows on the current page to set their expiration or move them to trash. Trash immediately blocks delivery and hides items from the active list. The original paths remain reserved and bytes stay on disk. Restore and permanent deletion controls are deferred to 0.8.
+Search checks name, path, alias, tags, description and notes. Filter by state and sort by newest, name, folder, size or downloads. The indexed size includes retained files in trash and excludes missing files. Select rows on the current page to set their expiration or move them to trash. Trash immediately blocks delivery and hides items from the active list. The original paths remain reserved and bytes stay on disk. Use the [Recycle bin](administration.md#operations-in-08) to restore privately or permanently delete. Rescan after restoring if host files changed.
 
 ## Host imports
 
@@ -37,4 +37,4 @@ Create a collection, select reviewed files, set access and save. Members keep in
 
 In **Appearance**, choose whether to disable sharing independently during coming soon or maintenance. Both switches default off. Maintenance takes precedence. A file or collection can opt in during either or both modes. Both the collection and member must qualify. These exceptions never bypass visibility, passwords, expiration or quotas.
 
-ZIP downloads, folder uploads, additional previews, ShareX and upload API integration are outside v1. File embeds follow in 0.6.
+ZIP downloads, folder uploads, additional previews, ShareX and upload API integration are outside v1. See [live file cards](publishing.md#live-file-cards) for sharing a file in Markdown.

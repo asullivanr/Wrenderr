@@ -7,6 +7,21 @@
         @foreach ($errors->all() as $message)<li>{{ $message }}</li>@endforeach
     </ul>
 @endif
+@isset($name)
+    @include('backup-review')
+@else
+    <details class="editor mt-5">
+        <summary>Restore from a backup</summary>
+        <form method="post" action="/setup/backup" class="space-y-4 mt-4">
+            @csrf
+            <p>Place a trusted ZIP in the backups mount and enter its filename. You’ll set a new owner password.</p>
+            <label>Archive filename<input name="archive" required></label>
+            <label>Setup token<input type="password" name="setup_token" autocomplete="off" required></label>
+            <button class="secondary">Inspect archive</button>
+        </form>
+    </details>
+@endisset
+@if (!isset($name) || (isset($summary) && !$summary['blocked']))
 <form method="post" action="/setup" class="mt-7 space-y-5">
     @csrf
     <label>Setup token
@@ -14,14 +29,18 @@
         <input type="password" name="setup_token" autocomplete="off" required>
     </label>
     <div class="grid sm:grid-cols-2 gap-5">
+        @unless(isset($summary['counts']['configuration']))
         <label>Site name<input name="site_name" value="{{ old('site_name') }}" maxlength="120" required></label>
         <label>Site URL<input type="url" name="url" value="{{ old('url') }}" placeholder="https://example.org" required></label>
         <label>Timezone<select name="timezone">
             @foreach ($zones as $zone)<option @selected(old('timezone', 'UTC') === $zone)>{{ $zone }}</option>@endforeach
         </select></label>
+        @endunless
+        @unless(isset($summary['counts']['homepage']))
         <label>Homepage mode<select name="homepage">
             @foreach ($modes as $id => $label)<option value="{{ $id }}" @selected(old('homepage') === $id)>{{ $label }}</option>@endforeach
         </select></label>
+        @endunless
     </div>
     <fieldset x-data="{ visible: false }" class="border-t border-slate-400/50 pt-5">
         <div class="flex justify-between gap-3 mb-4 text-sm">
@@ -34,6 +53,8 @@
             @endforeach
         </div>
     </fieldset>
-    <button class="w-full rounded-lg bg-violet-700 text-white py-3 font-semibold hover:bg-violet-800">Create site</button>
+    @isset($summary)<div class="editor">@include('backup-confirm')</div>@endisset
+    <button class="w-full rounded-lg bg-violet-700 text-white py-3 font-semibold hover:bg-violet-800">{{ isset($summary) ? 'Restore and create site':'Create site' }}</button>
 </form>
+@endif
 @endsection

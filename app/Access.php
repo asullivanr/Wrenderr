@@ -28,7 +28,7 @@ final class Access
             return $next($request);
         }
         if (in_array($request->method(), ['GET', 'HEAD'], true) &&
-            in_array($request->getPathInfo(), ['/', '/health', '/palette.css',
+            in_array($request->getPathInfo(), ['/', '/blog', '/rss.xml', '/health', '/palette.css',
                 '/branding/logo', '/branding/avatar', '/branding/background', '/branding/icon'], true)) {
             return $next($request);
         }

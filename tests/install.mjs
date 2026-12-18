@@ -36,7 +36,8 @@ async function until(check, seconds) {
 run(process.execPath, ['install.mjs',root,file]);
 const config = JSON.parse(read('compose.yaml'));
 const service = config.services.wrenderr;
-service.ports = ['127.0.0.1::8080'];
+const rehearsal = process.argv.includes('--rehearsal');
+if (!rehearsal) service.ports = ['127.0.0.1::8080'];
 const save = () => fs.writeFileSync(file, JSON.stringify(config));
 save();
 assert.equal(service.volumes.length,9);
@@ -44,10 +45,19 @@ assert.equal(new Set(service.volumes.map(v=>v.source)).size,9);
 console.log('Disposable mounts', root);
 async function review() {
 try {
+    if (rehearsal) {
+        compose('up',process.argv.includes('--no-build')?'--no-build':'--build','--wait');
+        compose('ps');
+        const {rehearse} = await import('./rehearsal.mjs');
+        await rehearse({read,up,exec});
+        return;
+    }
     if (!process.argv.includes('--no-build')) compose('build');
     const image = service.image;
     if (process.argv.includes('--upgrade')) {
-        service.image = process.argv.includes('--writing') ? 'wrenderr:0.4.0-alpha.1'
+        service.image = process.argv.includes('--operations') ? 'wrenderr:0.8.0-alpha.1'
+            : process.argv.includes('--backups') ? 'wrenderr:0.6.0-alpha.1'
+            : process.argv.includes('--writing') ? 'wrenderr:0.5.0-alpha.1'
             : process.argv.includes('--files') ? 'wrenderr:0.3.0-alpha.1'
             : process.argv.includes('--appearance') ? 'wrenderr:0.2.0-alpha.1' : 'wrenderr:0.1.0-alpha.1';
         save();
@@ -91,7 +101,18 @@ try {
     assert.equal((await post({_token:otherCsrf,site_name:'Changed'},otherCookie)).status,404);
     console.log('Setup protection, validation, completion and lock passed');
     fs.writeFileSync(path.join(root,'files/sample'),'sample data');
+    const snapshot = path.join(root,'offline');
+    const mounts = service.volumes.map(v=>v.target.slice(1));
     if (service.image !== image) {
+        if (process.argv.includes('--operations')) {
+            exec('php','-r',String.raw`require 'vendor/autoload.php'; $app=require 'bootstrap/app.php';
+                $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+                App\BackupArchive::create(['configuration'],'manual');`);
+            down();
+            for (const name of [...mounts,'compose.yaml']) {
+                fs.cpSync(path.join(root,name),path.join(snapshot,name),{recursive:true});
+            }
+        }
         service.image = image;
         save();
         up();
@@ -99,6 +120,39 @@ try {
         assert.equal(read('files/sample'),'sample data');
         assert.equal((await fetch(origin()+'/setup')).status,404);
         console.log('Image migration preserved installation');
+    }
+    if (process.argv.includes('--operations')) {
+        const {testOperations} = await import('./operations.mjs');
+        await testOperations({origin,root,password,save,service,up,exec,read});
+        if (fs.existsSync(snapshot)) {
+            down();
+            for (const name of [...mounts,'compose.yaml']) {
+                const dest = path.join(root,name);
+                fs.renameSync(dest,dest+'.upgraded');
+                fs.cpSync(path.join(snapshot,name),dest,{recursive:true});
+            }
+            up();
+            const restored = origin();
+            assert.ok(key === read('config/app.key'));
+            assert.equal(read('files/sample'),'sample data');
+            assert.equal((await fetch(restored+'/setup')).status,404);
+            const login = await fetch(restored+'/admin/login');
+            const csrf = (await login.text()).match(/name="_token" value="([^"]+)"/)[1];
+            const auth = await fetch(restored+'/admin/login',{method:'POST',redirect:'manual',
+                headers:{cookie:login.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ')},
+                body:new URLSearchParams({_token:csrf,password})});
+            assert.equal(auth.status,302);
+            const system = await fetch(restored+'/admin/system',{
+                headers:{cookie:auth.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ')}});
+            assert.ok((await system.text()).includes('0.8.0-alpha.1'));
+            console.log('Offline rollback restored 0.8 sign-in, key and sample file');
+        }
+        return;
+    }
+    if (process.argv.includes('--backups')) {
+        const {testBackups} = await import('./backups.mjs');
+        await testBackups({origin,root,password,save,service,up,exec,down,read});
+        return;
     }
     if (process.argv.includes('--writing')) {
         const {testWriting} = await import('./writing.mjs');

@@ -27,3 +27,5 @@
 .prose-body .hljs-string,.prose-body .hljs-number { color:#ffcc92 }
 .prose-body .hljs-comment { color:#a0afc8 }
 .prose-body input[type=checkbox] { width:1rem; display:inline; }
+
+.prose-body a.file-card { display:inline-block; max-width:100%; border:1px solid currentColor; border-radius:.5rem; padding:.65rem 1rem; margin:.25rem 0; font:600 .94rem/1.6 system-ui,sans-serif; text-underline-offset:.2em }
