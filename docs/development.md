@@ -224,7 +224,7 @@ Review [Operations](administration.md#operations-in-08) and the [proposed releas
 
 ## Milestone 0.9 review
 
-**Status** — 0.9.0-alpha.1 awaits owner review. The 0.8 installation stays separate.
+**Status** — The owner authorized moving from 0.9.0-alpha.1 into 1.0. The 0.8 installation stays separate.
 
 - [x] Rehearse the [installation guide](../INSTALLATION.md) with the generated Compose bindings on port 8080, a unique project and fresh directories. Submit setup in Chrome, verify the setup lock, sign in, replace the container and check the installed version.
 - [x] Upgrade a stopped 0.8.0-alpha.1 site with its owner password, key, sample file and configuration archive. Preview that archive, exercise operations and roll back using the saved Compose file and offline copies of all nine mounts. Verify the old version, sign-in, setup lock, key and file.
@@ -234,7 +234,7 @@ Review [Operations](administration.md#operations-in-08) and the [proposed releas
 - [x] Test owner session expiration and revocation, lockout, local password reset, prior password rejection and simulated proxy enforcement.
 - [x] Run PHP syntax checks and the browser, appearance, File-bin and publishing suites.
 
-Use Docker Desktop, Chrome and Node.js 24 from the project root. Keep port 8080 free for the rehearsal. The upgrade test needs the existing local wrenderr:0.8.0-alpha.1 image. The rehearsal builds the new image. Each run uses disposable data under .work and stops its own project.
+Use Docker Desktop, Chrome and Node.js 24 from the project root. Keep port 8080 free for the rehearsal. These are the commands from the 0.9 checkout. The upgrade test needs the existing local wrenderr:0.8.0-alpha.1 image. The rehearsal builds the new image. Each run uses disposable data under .work and stops its own project.
 
 ```powershell
 npm.cmd install --prefix .work/browser --no-audit --no-fund --ignore-scripts playwright-core axe-core
@@ -249,7 +249,40 @@ node tests/install.mjs --files --no-build
 node tests/install.mjs --writing --no-build
 ```
 
-For owner review, press Tab then Enter on the dashboard to skip navigation. Check the Writing preview and reach System information in landscape. Review the [rollback instructions](../INSTALLATION.md#upgrade-a-local-08-review). Automated checks cover selected page states. Physical devices, screen readers, live Pangolin, ZimaOS and power loss during restore remain unverified. The release repository, license and long-term archive support window remain open.
+For owner review, press Tab then Enter on the dashboard to skip navigation. Check the Writing preview and reach System information in landscape. Review the [rollback instructions](../INSTALLATION.md#upgrade-a-local-review). Automated checks cover selected page states. Physical devices, screen readers, live Pangolin, ZimaOS and power loss during restore remain unverified. The release repository, license and long-term archive support window remain open.
+
+## Milestone 1.0 review
+
+**Status** — 1.0.0-rc.1 is a local Linux release candidate. Stable release and registry publication await owner review.
+
+- [x] Build the image and run PHP syntax checks. Rehearse source and prebuilt installs with Chrome, keyboard navigation, mobile layout, axe and replacement.
+- [x] Validate a pinned GHCR Compose configuration without contacting the registry. Reject mismatched tags, reused paths and invalid output locations before writing markers.
+- [x] Verify scheduler and worker, web outage recovery, persistence and failed starts with missing or invalid storage, configuration and key.
+- [x] Check sessions, password reset, browser restart, appearance, themes, sharing, selective and full restore, setup import and simulated proxy enforcement.
+- [x] Verify publishing, media, feed behavior and persistence across replacement.
+- [x] Upgrade disposable 0.9 and 0.8 sites, preview old archives and roll back from stopped copies. Both recovered the old version, owner access, setup lock, key and sample file.
+- [x] Verify all offline package checksums, load the Linux AMD64 image, match the exported image ID and start from the bundled installer with separate fresh mounts. Compose reported healthy and setup returned HTTP 200 on loopback. Stop the disposable project.
+
+Use the 0.9 browser prerequisites, Docker Desktop and both earlier local images. Run from the checkout. The package builder saves the current Linux engine architecture under a unique ignored `.work/wrenderr-*` directory. Keep the directory intact and follow [offline installation](../INSTALLATION.md#offline-package). No host-specific Compose file is included. Each installation generates its own instance ID, nine markers and absolute paths.
+
+```powershell
+node tests/installer.mjs
+node tests/install.mjs --rehearsal
+node release.mjs
+node tests/install.mjs --rehearsal --prebuilt
+node tests/install.mjs --prebuilt
+node tests/install.mjs --operations --upgrade --prebuilt
+node tests/install.mjs --operations --upgrade --from-08 --prebuilt
+node tests/install.mjs --backups --prebuilt
+foreach ($suite in 'admin','browser','appearance','files','writing') {
+    node tests/install.mjs --prebuilt "--$suite"
+    if ($LASTEXITCODE -ne 0) { exit 1 }
+}
+```
+
+Before publication, confirm the official repository and package owner, licensing and notices, private security contact and archive support window. Verify the target deployment with live Pangolin before exposure. ZimaOS, physical devices, screen readers, other CPU architectures and live registry pulls remain untested.
+
+For an approved release, update VERSION and the matching Dockerfile default, retain approved prior archive versions and repeat the checks. Tag the verified image ID as `ghcr.io/<owner>/wrenderr:<version>`. Push that exact tag, record its digest and verify a clean pull and installation before adding the version to [version.json](configuration.md#release-checks-in-08). Never advertise an unavailable image or promote a candidate to stable by retagging it.
 
 ## First public preview
 

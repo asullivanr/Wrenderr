@@ -2,7 +2,7 @@
 
 Milestone numbers describe planned work. They are not published releases. The first deployment is optional at 0.3. The owner can wait until a later milestone.
 
-The owner accepted [0.8](docs/development.md#milestone-08-review) and authorized 0.9. The [0.9 verification build](docs/development.md#milestone-09-review) awaits owner review. Live Pangolin verification remains open before deployment.
+The owner authorized work on 1.0 after the 0.9 verification build. The [1.0 release candidate](docs/development.md#milestone-10-review) is for local review. Registry publication and the stable release are pending. Live Pangolin verification remains open before deployment.
 
 | Milestone | What should work |
 | --- | --- |
@@ -26,7 +26,3 @@ The owner accepted [0.8](docs/development.md#milestone-08-review) and authorized
 - Scheduled publishing, series, advanced Markdown and reading features, related posts, galleries, external embeds, advanced search and archives.
 - Historical analytics, notifications, PWA, extra theme installation methods, theme previews, visual layout tools and a retro theme example.
 - Merge imports, individual record restoration and a legacy backup converter.
-
-
-
-

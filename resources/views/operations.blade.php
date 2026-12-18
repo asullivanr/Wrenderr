@@ -7,7 +7,7 @@
     @if($area==='system')
         @php($when = fn($time)=>$time ? date('M j, Y H:i',$time) : 'No record yet')
         <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach(['Wrenderr'=>\App\BackupArchive::VERSION,'PHP'=>PHP_VERSION,'SQLite'=>'Connected · '.$sqlite,
+            @foreach(['Wrenderr'=>config('app.version'),'PHP'=>PHP_VERSION,'SQLite'=>'Connected · '.$sqlite,
                 'Last successful backup'=>$when($lastBackup),'Storage scan'=>$site->scan_failed ? 'Failed' : $when($site->scanned_at),
                 'Backup schedules'=>$backupFailed ? 'Failure recorded' : 'No failures',
                 'Scheduler'=>$when($site->scheduler_at).(time()-$site->scheduler_at>180 ? ' · awaiting heartbeat':''),

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { DatabaseSync } from 'node:sqlite';
+import { version } from '../install.mjs';
 
 fs.mkdirSync('.work', {recursive:true});
 const root = fs.mkdtempSync(path.resolve('.work/review-'));
@@ -33,9 +34,15 @@ async function until(check, seconds) {
     throw Error('Timeout waiting for ' + check);
 }
 
-run(process.execPath, ['install.mjs',root,file]);
+const prebuilt = process.argv.includes('--prebuilt');
+run(process.execPath, ['install.mjs',...(prebuilt ? ['--image','wrenderr:'+version] : []),root,file]);
 const config = JSON.parse(read('compose.yaml'));
 const service = config.services.wrenderr;
+assert.equal(service.image,'wrenderr:'+version);
+assert.equal(service.pull_policy,'never');
+assert.equal('build' in service,!prebuilt);
+const noBuild = prebuilt || process.argv.includes('--no-build');
+const previous = process.argv.includes('--from-08') ? '0.8.0-alpha.1' : '0.9.0-alpha.1';
 const rehearsal = process.argv.includes('--rehearsal');
 if (!rehearsal) service.ports = ['127.0.0.1::8080'];
 const save = () => fs.writeFileSync(file, JSON.stringify(config));
@@ -46,16 +53,16 @@ console.log('Disposable mounts', root);
 async function review() {
 try {
     if (rehearsal) {
-        compose('up',process.argv.includes('--no-build')?'--no-build':'--build','--wait');
+        compose('up',noBuild?'--no-build':'--build','--wait');
         compose('ps');
         const {rehearse} = await import('./rehearsal.mjs');
         await rehearse({read,up,exec});
         return;
     }
-    if (!process.argv.includes('--no-build')) compose('build');
+    if (!noBuild) compose('build');
     const image = service.image;
     if (process.argv.includes('--upgrade')) {
-        service.image = process.argv.includes('--operations') ? 'wrenderr:0.8.0-alpha.1'
+        service.image = process.argv.includes('--operations') ? 'wrenderr:'+previous
             : process.argv.includes('--backups') ? 'wrenderr:0.6.0-alpha.1'
             : process.argv.includes('--writing') ? 'wrenderr:0.5.0-alpha.1'
             : process.argv.includes('--files') ? 'wrenderr:0.3.0-alpha.1'
@@ -144,8 +151,8 @@ try {
             assert.equal(auth.status,302);
             const system = await fetch(restored+'/admin/system',{
                 headers:{cookie:auth.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ')}});
-            assert.ok((await system.text()).includes('0.8.0-alpha.1'));
-            console.log('Offline rollback restored 0.8 sign-in, key and sample file');
+            assert.ok((await system.text()).includes(previous));
+            console.log('Offline rollback restored',previous,'sign-in, key and sample file');
         }
         return;
     }

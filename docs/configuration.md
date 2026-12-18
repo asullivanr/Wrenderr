@@ -4,7 +4,11 @@ The installer maps configuration, database, files, media, branding, trash, theme
 
 The proposed scan interval is five minutes. Check for updates weekly by default. Keep analytics retention separate from activity log retention.
 
-## Implemented in 0.1
+## Compose image selection
+
+By default the installer includes the source directory as a build context. With `--image` it omits the build context and accepts the local tag `wrenderr:1.0.0-rc.1` or the matching version under `ghcr.io/<owner>/wrenderr`. Both modes set `pull_policy: never`. Load or build the image before starting. No registry image has been published. Check the publisher and digest independently before using any future registry image.
+
+## Mounts and initialization
 
 The installer writes a JSON-formatted Compose file (valid YAML). Each host directory maps to the matching absolute path in the container. The targets are `/config`, `/database`, `/files`, `/media`, `/branding`, `/trash`, `/themes`, `/logs` and `/backups`.
 

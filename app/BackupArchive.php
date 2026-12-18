@@ -7,7 +7,6 @@ use ZipArchive;
 
 final class BackupArchive
 {
-    public const VERSION = '0.9.0-alpha.1';
     private const MAX_JSON = 8388608;
     private const MAX_BYTES = 107374182400;
 
@@ -78,7 +77,7 @@ final class BackupArchive
                     'Stored files changed. Rescan and review before backing up.');
                 $checks[$entry] = $digest;
             }
-            $manifest = ['application'=>'Wrenderr','version'=>self::VERSION,'format'=>1,
+            $manifest = ['application'=>'Wrenderr','version'=>config('app.version'),'format'=>1,
                 'created'=>gmdate(DATE_ATOM),'components'=>$groups,'checksums'=>$checks];
             self::check($zip->addFromString('manifest.json',json_encode($manifest,JSON_THROW_ON_ERROR)) && $zip->close());
             // libzip reads source files at close. Verify the finished archive before publishing it.
@@ -112,7 +111,7 @@ final class BackupArchive
         try {
             $manifest = self::json($zip,'manifest.json');
             self::check(($manifest['application']??null)==='Wrenderr' && ($manifest['format']??null)===1 &&
-                in_array($manifest['version']??null,[self::VERSION,'0.8.0-alpha.1','0.7.0-alpha.1'],true), 'Unsupported application or archive version.');
+                in_array($manifest['version']??null,[config('app.version'),'0.9.0-alpha.1','0.8.0-alpha.1','0.7.0-alpha.1'],true), 'Unsupported application or archive version.');
             $groups = $manifest['components']??null;
             $checks = $manifest['checksums']??null;
             self::check(is_array($groups) && array_is_list($groups) && $groups && !array_diff($groups,array_keys(BackupData::GROUPS))

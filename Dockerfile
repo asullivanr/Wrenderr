@@ -23,6 +23,9 @@ WORKDIR /app
 COPY --from=vendor /src/vendor vendor
 COPY --from=assets /assets public/assets
 COPY . .
+ARG WRENDERR_VERSION=1.0.0-rc.1
+RUN test "$(tr -d '\r\n' < VERSION)" = "$WRENDERR_VERSION"
+LABEL org.opencontainers.image.title="Wrenderr" org.opencontainers.image.version="${WRENDERR_VERSION}"
 RUN sed '/^fastcgi_param[[:space:]]*HTTP_HOST/d' /etc/nginx/fastcgi_params > docker/fastcgi_params \
     && touch /tmp/wrenderr-files.lock && chmod 644 /tmp/wrenderr-files.lock \
     && mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \

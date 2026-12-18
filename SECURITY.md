@@ -1,10 +1,10 @@
 # Wrenderr - Security design targets
 
-Milestone 0.9 is for loopback review only. A private reporting channel still needs to be selected before release.
+The 1.0 release candidate is for loopback review only. A private reporting channel still needs to be selected before release.
 
 Keep the generated Compose file and host directories private. Protect them with host permissions. Anyone with the setup token and access to the unconfigured site can claim ownership. Enter the token only in the setup form. Setup requires a CSRF-protected POST, checks the random token and conditionally writes the owner password hash once. The stored hash locks setup even if token cleanup fails. Check that the token file is gone after setup. The setup session is temporary and grants no admin access.
 
-## Owner access in 0.9
+## Owner access
 
 Local mode relies on the generated loopback binding. Never expose local mode to a network. Owner operations require an active site session and state-changing requests require CSRF protection. Session records and login lockout state persist in SQLite. The scheduler expires inactive devices and the application checks expiry on every protected request. The local password reset revokes all owner sessions.
 

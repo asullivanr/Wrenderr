@@ -2,11 +2,17 @@
 
 ## Unreleased
 
-### 0.9.0-alpha.1 · awaiting owner review
+### 1.0.0-rc.1 · local release candidate
+
+- Added a versioned Linux image with an OCI version label and an offline package with SHA-256 checksums. The installer, System information and archive writer read the same VERSION file.
+- Added a prebuilt-image mode to generate a single-service Compose file without a source path. The installer checks the output location before writing mount markers.
+- Retained support for format 1 archives from 0.7 through 0.9. See the [installation and upgrade guide](INSTALLATION.md).
+
+### 0.9.0-alpha.1
 
 - Added keyboard-accessible links to skip navigation on public and admin pages. Kept the admin sidebar scrollable on short screens and named the Markdown preview region for assistive technology.
 - Added a clean installation rehearsal with Chrome touch and keyboard input, mobile layout checks and axe-core. See the [verification checklist](docs/development.md#milestone-09-review).
-- Documented and automated [0.8 upgrade and offline rollback](INSTALLATION.md#upgrade-a-local-08-review). Kept format 1 support for archives from the 0.7 and 0.8 review builds.
+- Documented and automated [0.8 upgrade and offline rollback](INSTALLATION.md#upgrade-a-local-review). Kept format 1 support for archives from the 0.7 and 0.8 review builds.
 
 ### 0.8.0-alpha.1 · owner accepted
 
@@ -71,7 +77,3 @@
 - Added a light, dark and retro blog design study.
 - Deferred the paste-bin and its integrations until after v1.
 - Adopted the Wrenderr name and documented icon, mascot, managed hosting credit and paid theme preferences.
-
-
-
-

@@ -1,4 +1,5 @@
 **
+!VERSION
 !composer.json
 !composer.lock
 !package*.json

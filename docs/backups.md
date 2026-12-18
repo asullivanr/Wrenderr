@@ -47,6 +47,6 @@ Replacement can undo later edits and reinstate older passwords, published conten
 
 ## Compatibility for review
 
-Wrenderr produces ZIP format 1 with manifest.json, data.json and selected binary entries. The manifest identifies Wrenderr, version, UTC creation time, component list and SHA-256 checksums. The reader currently accepts 0.7.0-alpha.1, 0.8.0-alpha.1 and 0.9.0-alpha.1. Earlier milestones did not create archives. The number of future releases supporting prior archives is an open owner decision.
+Wrenderr produces ZIP format 1 with manifest.json, data.json and selected binary entries. The manifest identifies Wrenderr, version, UTC creation time, component list and SHA-256 checksums. The reader currently accepts 0.7.0-alpha.1, 0.8.0-alpha.1, 0.9.0-alpha.1 and 1.0.0-rc.1. Earlier milestones did not create archives. The number of future releases supporting prior archives is an open owner decision.
 
 The reader limits each JSON file to 8 MiB and checksummed entries to 100 GiB in total. Runtime memory, disk space and HTTP timeouts may impose smaller limits. Large archives and interrupted disk writes remain untested. Individual record restore and merge import are outside this milestone.

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {version} from '../install.mjs';
 import {randomBytes} from 'node:crypto';
 import {chromium} from '../.work/browser/node_modules/playwright-core/index.mjs';
 
@@ -56,7 +57,7 @@ export async function rehearse({read,up,exec}) {
         up();
         exec('php','artisan','wrenderr:verify');
         await page.goto('/admin/system');
-        await page.getByText('0.9.0-alpha.1',{exact:true}).first().waitFor();
+        await page.getByText(version,{exact:true}).first().waitFor();
         assert.equal(failures.length,0,JSON.stringify(failures));
         console.log('Fresh setup, keyboard access, axe, mobile layouts and replacement passed');
     } finally {
