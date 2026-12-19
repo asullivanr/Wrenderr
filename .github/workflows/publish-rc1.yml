@@ -32,6 +32,6 @@ jobs:
             echo "Tag already exists"
             exit 1
           fi
-          docker push "$target"
+          docker push --platform linux/amd64 "$target"
           docker image inspect "$target" --format '{{json .RepoDigests}}' >> "$GITHUB_STEP_SUMMARY"
 
