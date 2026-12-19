@@ -1,0 +1,37 @@
+name: Publish audited Wrenderr RC1
+on:
+  push:
+    branches: [codex/publish-wrenderr-rc1]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    if: github.repository == 'asullivanr/Wrenderr'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Verify the public archive and load the audited image
+        run: |
+          set -eu
+          curl -q -fsSL --retry 3 'https://github.com/asullivanr/Wrenderr/releases/download/v1.0.0-rc.1/wrenderr-1.0.0-rc.1-linux-amd64.tar' -o release.tar
+          echo '9d16b9be5df8c2322741ec29b3b7e7049fc9d2f406c8a3ec0c8676d59207b402  release.tar' | sha256sum -c -
+          tar -xf release.tar
+          sha256sum -c --quiet SHA256SUMS
+          docker load -i wrenderr-1.0.0-rc.1.tar
+      - name: Push only the release candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          target=ghcr.io/asullivanr/wrenderr:1.0.0-rc.1
+          docker tag wrenderr:1.0.0-rc.1 "$target"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          if docker manifest inspect "$target" >/dev/null 2>&1; then
+            echo "Tag already exists"
+            exit 1
+          fi
+          docker push "$target"
+          docker image inspect "$target" --format '{{json .RepoDigests}}' >> "$GITHUB_STEP_SUMMARY"
+
