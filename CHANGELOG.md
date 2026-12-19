@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Excluded Laravel's debug exception views and bundled browser assets from the production image.
+
 - Build offline packages from an included Wrenderr source snapshot. Added `--with-sources` to include verified browser and Debian source archives, plus a [release audit](docs/development.md#source-and-notice-audit).
 - Included Docker PHP helper and Console_Getopt notices and exposed PHP and Zend license texts in the image documentation.
 

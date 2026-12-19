@@ -2,6 +2,10 @@ FROM composer:2 AS vendor
 WORKDIR /src
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --prefer-dist --no-interaction --no-plugins --no-scripts
+# Remove debug-only views and bundles before vendor enters any runtime layer.
+RUN cd vendor/laravel/framework/src/Illuminate/Foundation/resources/exceptions \
+    && test -f renderer/dist/scripts.js && test -f renderer/dist/styles.css \
+    && rm -r renderer
 
 FROM node:24-bookworm-slim AS assets
 WORKDIR /src

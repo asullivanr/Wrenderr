@@ -34,6 +34,8 @@ Alpine's npm package omits its license file. When upgrading Alpine, copy the mat
 
 PHP dependencies retain their licenses and source under `/app/vendor`, including Composer's loader. The PHP source archive is at `/usr/src/php.tar.xz`. PHP and Zend licenses are also under `/usr/local/share/doc/php`. PEAR includes notices in its PHP files and documentation under `/usr/local/lib/php`. The image includes the licenses for [Console_Getopt](https://github.com/pear/Console_Getopt/blob/v1.4.3/LICENSE) and [Docker's PHP helpers](https://github.com/docker-library/php/blob/master/LICENSE) under `/app/docker`. Debian package notices are at `/usr/share/doc/<package>/copyright` with shared texts in `/usr/share/common-licenses`.
 
+Wrenderr disables debug mode. The Composer build stage excludes Laravel's debug exception views and their compiled JavaScript and CSS before copying dependencies into the production image. The framework's license and production error handling remain in place.
+
 This product includes PHP software, freely available from <http://www.php.net/software/>.
 
 This product includes the Zend Engine, freely available at <http://www.zend.com>.

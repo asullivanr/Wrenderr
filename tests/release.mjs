@@ -63,6 +63,10 @@ assert.equal(dpkg,read('debian-source/packages.tsv').trim());
 assert.equal(new Set(dpkg.split('\n').map(line=>line.split('\t')[2])).size,files.filter(f=>f.endsWith('.dsc')).length);
 const count = run('php','-r',`
     function verify($ok,$name) { if (!$ok) throw new Exception($name); }
+    $foundation = 'vendor/laravel/framework/src/Illuminate/Foundation';
+    verify(!file_exists("$foundation/resources/exceptions/renderer"),'Unexpected Laravel debug renderer resources');
+    foreach ([404,419,500] as $status)
+        verify(is_file("$foundation/Exceptions/views/$status.blade.php"),"Missing production $status template");
     $locked = json_decode(file_get_contents('composer.lock'),true)['packages'];
     $installed = array_column(json_decode(file_get_contents('vendor/composer/installed.json'),true)['packages'],null,'name');
     foreach ($locked as $pkg) {

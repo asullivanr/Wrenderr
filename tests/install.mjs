@@ -128,6 +128,19 @@ try {
         assert.equal((await fetch(origin()+'/setup')).status,404);
         console.log('Image migration preserved installation');
     }
+    // Exercise the real exception handler without exposing a test route.
+    const errorCheck = exec('php','-r',String.raw`
+        require 'vendor/autoload.php';
+        $app = require 'bootstrap/app.php';
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        $handler = $app->make(Illuminate\Contracts\Debug\ExceptionHandler::class);
+        $response = $handler->render(Illuminate\Http\Request::create('/'), new RuntimeException('private-test-detail'));
+        $html = $response->getContent();
+        if ($app->hasDebugModeEnabled() || $response->getStatusCode() !== 500 ||
+            !str_contains($html, 'Server Error') || str_contains($html, 'private-test-detail')) exit(1);
+        echo 'Production error handling passed';
+    `);
+    console.log(errorCheck);
     if (process.argv.includes('--operations')) {
         const {testOperations} = await import('./operations.mjs');
         await testOperations({origin,root,password,save,service,up,exec,read});

@@ -259,6 +259,8 @@ For owner review, press Tab then Enter on the dashboard to skip navigation. Chec
 - [x] Owner selected standard AGPL v3 without a mandatory hosting credit.
 - [x] Rebuild rc.1 with `node release.mjs`. Verify all 13 checksums, the `AGPL-3.0-only` image label and identical copies of `LICENSE` and `docs/licensing.md` in the checkout, image and offline package.
 - [x] Audit the full local Linux AMD64 rc.1 package. All 497 checksums passed. The image digest matched, a no-cache rebuild from the 115 packaged source files succeeded, and the five browser notices matched their upstream license files. Verified 76 Composer packages, the PHP source digest and 197 Debian package notices. APT verified 362 source files for 114 exact Debian source versions.
+- [x] Rebuild the local AMD64 image without Laravel's debug renderer resources. All 497 checksums passed again. Inspected all 21 exported layers for the excluded directory and confirmed the production error templates remain. The installation test exercised a generic 500 response without disclosing exception details.
+- [x] On the rebuilt image, PHP syntax checks, installer checks, the prebuilt rehearsal and the standard prebuilt installation suite passed. The prebuilt admin, browser, writing, files, appearance, backups and operations suites also passed with disposable mounts. Prior-version upgrades were not repeated for this change.
 - [ ] Check signed-out access to the final image and matching source downloads. The anonymous GitHub repository check returned HTTP 404 before publication. Repeat the local audit for the actual release.
 
 - [x] Build the image and run PHP syntax checks. Rehearse source and prebuilt installs with Chrome, keyboard navigation, mobile layout, axe and replacement.
