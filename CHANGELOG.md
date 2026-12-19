@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added public Compose and environment examples with relative storage paths and a local-only port binding.
+
+- Published the [audited prerelease](https://github.com/asullivanr/Wrenderr/releases/tag/v1.0.0-rc.1) for Linux AMD64 on GHCR with matching source downloads.
+
 - Excluded Laravel's debug exception views and bundled browser assets from the production image.
 
 - Build offline packages from an included Wrenderr source snapshot. Added `--with-sources` to include verified browser and Debian source archives, plus a [release audit](docs/development.md#source-and-notice-audit).

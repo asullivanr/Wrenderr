@@ -15,6 +15,16 @@ node --version
 
 Choose one path below for a new site. If you have an existing site, follow [upgrade and rollback](#upgrade-a-local-review). Keep your data outside any folder you plan to discard.
 
+### GitHub Container Registry
+
+For Linux AMD64, use the installer from the [matching source and image archive](https://github.com/asullivanr/Wrenderr/releases/download/v1.0.0-rc.1/wrenderr-1.0.0-rc.1-linux-amd64.tar). Extract it in an empty directory. Check that the pull reports `sha256:d8c06495dcdff2f6155626655e6d27de89986468a5feb88775ed2e133cc9b3b9` before continuing.
+
+```powershell
+docker pull ghcr.io/asullivanr/wrenderr:1.0.0-rc.1
+node install.mjs --image ghcr.io/asullivanr/wrenderr:1.0.0-rc.1 .work/first .work/compose.yaml
+docker compose -f .work/compose.yaml up --no-build --wait
+```
+
 ### Offline package
 
 The [licensing guide](docs/licensing.md#obtaining-the-source) describes the included sources. Keep all package directories together when checking the files.
@@ -41,6 +51,20 @@ node install.mjs .work/first .work/compose.yaml
 docker compose -f .work/compose.yaml up --build --wait
 docker compose -f .work/compose.yaml ps
 ```
+
+### Portable Compose examples
+
+For a **fresh checkout** with no `.env`, `compose.yaml` or `wrenderr-data`, use [compose.example.yaml](compose.example.yaml) and [.env.example](.env.example) to keep paths relative. The example uses `ghcr.io/asullivanr/wrenderr:latest`. Until that tag is published, pull and verify the release candidate using only the pull step above. Then run these commands once in PowerShell.
+
+```powershell
+node install.mjs --image wrenderr:1.0.0-rc.1 wrenderr-data compose.initial.yaml
+if ($LASTEXITCODE -ne 0) { throw 'Installer failed' }
+$id = (Get-Content -Raw compose.initial.yaml | ConvertFrom-Json).services.wrenderr.environment.WRENDERR_INSTANCE
+(Get-Content .env.example) -replace '^WRENDERR_INSTANCE=$', "WRENDERR_INSTANCE=$id" | Set-Content .env -Encoding ascii
+Copy-Item compose.example.yaml compose.yaml
+```
+
+For the release candidate, change the `image` line in `compose.yaml` to `image: ghcr.io/asullivanr/wrenderr:1.0.0-rc.1`. Run `docker compose up --wait` and follow the setup steps below using `wrenderr-data/config/setup.token`. Keep `.env`, both generated Compose files and `wrenderr-data` private. Use `compose.yaml` for subsequent starts. The installer creates the matching storage markers, so copying the examples alone is insufficient.
 
 ### Claim the site
 
@@ -74,7 +98,7 @@ If startup fails, read the named error and check the [mounts and environment](do
 
 ## ZimaOS differences
 
-ZimaOS has not been tested. No registry image has been published. A Linux host needs its own absolute paths, a locally built image or transferred matching tag and private directories writable by www-data (UID 33 in this image). The installer creates private directories as the invoking user. Check ownership of directories and marker files before starting. When importing into a custom application interface, preserve the bind targets, instance identifier and disabled host-path creation. A Windows build context will not resolve on that host. Keep access private until proxy and owner authentication are verified on the target host.
+ZimaOS has not been tested. A Linux host needs its own absolute paths, a compatible image and private directories writable by www-data (UID 33 in this image). The installer creates private directories as the invoking user. Check ownership of directories and marker files before starting. When importing into a custom application interface, preserve the bind targets, instance identifier and disabled host-path creation. A Windows build context will not resolve on that host. Keep access private until proxy and owner authentication are verified on the target host.
 
 For a fresh recovery, copy the trusted ZIP into the new backups directory after installation, then choose **Restore from a backup** on the setup page. See [Backups and restoration](docs/backups.md).
 

@@ -253,7 +253,10 @@ For owner review, press Tab then Enter on the dashboard to skip navigation. Chec
 
 ## Milestone 1.0 review
 
-**Status** — 1.0.0-rc.1 is a local Linux release candidate. Stable release and registry publication await owner review.
+**Status** — 1.0.0-rc.1 is public on GHCR for Linux AMD64. Stable release awaits owner review.
+
+- [x] Verify the [portable examples](../INSTALLATION.md#portable-compose-examples) on Docker Desktop with isolated mounts and the GHCR image tagged `1.0.0-rc.1`. Compose rejected a blank instance ID. Fresh startup and forced replacement both returned HTTP 200 at `/setup` and retained the same application key.
+- [ ] Test startup with the example's default `latest` tag once published. GHCR returned `manifest unknown` during review.
 
 - [x] Build the frontend stage with `docker build --target assets -q .`. Verify the [browser notices](licensing.md#third-party-notices) against the five package notices using the updated build script on copies of the rc.1 assets.
 - [x] Owner selected standard AGPL v3 without a mandatory hosting credit.
@@ -261,7 +264,7 @@ For owner review, press Tab then Enter on the dashboard to skip navigation. Chec
 - [x] Audit the full local Linux AMD64 rc.1 package. All 497 checksums passed. The image digest matched, a no-cache rebuild from the 115 packaged source files succeeded, and the five browser notices matched their upstream license files. Verified 76 Composer packages, the PHP source digest and 197 Debian package notices. APT verified 362 source files for 114 exact Debian source versions.
 - [x] Rebuild the local AMD64 image without Laravel's debug renderer resources. All 497 checksums passed again. Inspected all 21 exported layers for the excluded directory and confirmed the production error templates remain. The installation test exercised a generic 500 response without disclosing exception details.
 - [x] On the rebuilt image, PHP syntax checks, installer checks, the prebuilt rehearsal and the standard prebuilt installation suite passed. The prebuilt admin, browser, writing, files, appearance, backups and operations suites also passed with disposable mounts. Prior-version upgrades were not repeated for this change.
-- [ ] Check signed-out access to the final image and matching source downloads. The anonymous GitHub repository check returned HTTP 404 before publication. Repeat the local audit for the actual release.
+- [x] Verified anonymous downloads of the source, license and full [release archive](https://github.com/asullivanr/Wrenderr/releases/download/v1.0.0-rc.1/wrenderr-1.0.0-rc.1-linux-amd64.tar) at `cc4dba5`. Repeated the 497-checksum audit and no-cache rebuild. Pulled the matching Linux AMD64 manifest with an empty Docker configuration. A fresh isolated Compose project became healthy and returned HTTP 200 at `/setup`.
 
 - [x] Build the image and run PHP syntax checks. Rehearse source and prebuilt installs with Chrome, keyboard navigation, mobile layout, axe and replacement.
 - [x] Validate a pinned GHCR Compose configuration without contacting the registry. Reject mismatched tags, reused paths and invalid output locations before writing markers.
@@ -288,7 +291,7 @@ foreach ($suite in 'admin','browser','appearance','files','writing') {
 }
 ```
 
-Before publication, confirm the official repository and package owner, source availability and notices, private security contact and archive support window. Verify the target deployment with live Pangolin before exposure. ZimaOS, physical devices, screen readers, other CPU architectures and live registry pulls remain untested.
+Before stable release, confirm the private security contact and archive support window. Verify the target deployment with live Pangolin before exposure. ZimaOS, physical devices, screen readers, and other CPU architectures remain untested.
 
 ### Source and notice audit
 

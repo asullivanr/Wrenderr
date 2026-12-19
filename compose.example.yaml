@@ -1,0 +1,44 @@
+# Initialize the nine directories with install.mjs first. See INSTALLATION.md.
+name: wrenderr
+
+x-storage: &storage
+  type: bind
+  bind:
+    create_host_path: false
+
+services:
+  wrenderr:
+    image: ghcr.io/asullivanr/wrenderr:latest
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      WRENDERR_INSTANCE: "${WRENDERR_INSTANCE:?Use the installer-generated ID in .env}"
+      WRENDERR_ACCESS: local
+    volumes:
+      - <<: *storage
+        source: ./wrenderr-data/config
+        target: /config
+      - <<: *storage
+        source: ./wrenderr-data/database
+        target: /database
+      - <<: *storage
+        source: ./wrenderr-data/files
+        target: /files
+      - <<: *storage
+        source: ./wrenderr-data/media
+        target: /media
+      - <<: *storage
+        source: ./wrenderr-data/branding
+        target: /branding
+      - <<: *storage
+        source: ./wrenderr-data/trash
+        target: /trash
+      - <<: *storage
+        source: ./wrenderr-data/themes
+        target: /themes
+      - <<: *storage
+        source: ./wrenderr-data/logs
+        target: /logs
+      - <<: *storage
+        source: ./wrenderr-data/backups
+        target: /backups

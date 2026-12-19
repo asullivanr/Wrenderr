@@ -6,7 +6,9 @@ The proposed scan interval is five minutes. Check for updates weekly by default.
 
 ## Compose image selection
 
-By default the installer includes the source directory as a build context. With `--image` it omits the build context and accepts the local tag `wrenderr:1.0.0-rc.1` or the matching version under `ghcr.io/<owner>/wrenderr`. Both modes set `pull_policy: never`. Load or build the image before starting. No registry image has been published. Check the publisher and digest independently before using any future registry image.
+By default the installer includes the source directory as a build context. With `--image` it omits the build context and accepts the local tag `wrenderr:1.0.0-rc.1` or the matching version under `ghcr.io/<owner>/wrenderr`. Both modes set `pull_policy: never`. Load, build or pull the image before starting. See the [installation guide](../INSTALLATION.md#github-container-registry) for the published image and digest.
+
+The [portable examples](../INSTALLATION.md#portable-compose-examples) specify `ghcr.io/asullivanr/wrenderr:latest` directly in Compose and read only the installer-generated instance ID from a private `.env` file. Keep the nine directories under `wrenderr-data` beside the Compose file.
 
 ## Mounts and initialization
 

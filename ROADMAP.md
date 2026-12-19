@@ -2,7 +2,7 @@
 
 Milestone numbers describe planned work. They are not published releases. The first deployment is optional at 0.3. The owner can wait until a later milestone.
 
-The owner authorized work on 1.0 after the 0.9 verification build. The [1.0 release candidate](docs/development.md#milestone-10-review) is for local review. Registry publication and the stable release are pending. Live Pangolin verification remains open before deployment.
+The owner authorized work on 1.0 after the 0.9 verification build. The [1.0 release candidate](docs/development.md#milestone-10-review) is for local review. The [audited prerelease](https://github.com/asullivanr/Wrenderr/releases/tag/v1.0.0-rc.1) is public on GHCR. Stable release remains pending. Live Pangolin verification remains open before deployment.
 
 | Milestone | What should work |
 | --- | --- |
