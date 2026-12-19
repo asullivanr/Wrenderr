@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Build offline packages from an included Wrenderr source snapshot. Added `--with-sources` to include verified browser and Debian source archives, plus a [release audit](docs/development.md#source-and-notice-audit).
+- Included Docker PHP helper and Console_Getopt notices and exposed PHP and Zend license texts in the image documentation.
+
+- Adopted AGPL-3.0-only for Wrenderr and included the license in the image and offline package. Product credit is optional for all hosts.
+
+- Added third-party copyright and license notices to the Alpine.js, syntax highlighting and Tailwind CSS bundles.
+
 ### 1.0.0-rc.1 · local release candidate
 
 - Added a versioned Linux image with an OCI version label and an offline package with SHA-256 checksums. The installer, System information and archive writer read the same VERSION file.

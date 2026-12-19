@@ -17,6 +17,8 @@ Choose one path below for a new site. If you have an existing site, follow [upgr
 
 ### Offline package
 
+The [licensing guide](docs/licensing.md#obtaining-the-source) describes the included sources. Keep all package directories together when checking the files.
+
 Use a trusted package built for your Linux engine architecture. Check the files before loading. These checks detect damage. They cannot authenticate the publisher. Stop on any error. For separate paths, omit both positional arguments after the image tag and use the generated `compose.yaml` in subsequent commands.
 
 ```powershell

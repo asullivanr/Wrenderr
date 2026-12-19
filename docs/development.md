@@ -255,6 +255,12 @@ For owner review, press Tab then Enter on the dashboard to skip navigation. Chec
 
 **Status** — 1.0.0-rc.1 is a local Linux release candidate. Stable release and registry publication await owner review.
 
+- [x] Build the frontend stage with `docker build --target assets -q .`. Verify the [browser notices](licensing.md#third-party-notices) against the five package notices using the updated build script on copies of the rc.1 assets.
+- [x] Owner selected standard AGPL v3 without a mandatory hosting credit.
+- [x] Rebuild rc.1 with `node release.mjs`. Verify all 13 checksums, the `AGPL-3.0-only` image label and identical copies of `LICENSE` and `docs/licensing.md` in the checkout, image and offline package.
+- [x] Audit the full local Linux AMD64 rc.1 package. All 497 checksums passed. The image digest matched, a no-cache rebuild from the 115 packaged source files succeeded, and the five browser notices matched their upstream license files. Verified 76 Composer packages, the PHP source digest and 197 Debian package notices. APT verified 362 source files for 114 exact Debian source versions.
+- [ ] Check signed-out access to the final image and matching source downloads. The anonymous GitHub repository check returned HTTP 404 before publication. Repeat the local audit for the actual release.
+
 - [x] Build the image and run PHP syntax checks. Rehearse source and prebuilt installs with Chrome, keyboard navigation, mobile layout, axe and replacement.
 - [x] Validate a pinned GHCR Compose configuration without contacting the registry. Reject mismatched tags, reused paths and invalid output locations before writing markers.
 - [x] Verify scheduler and worker, web outage recovery, persistence and failed starts with missing or invalid storage, configuration and key.
@@ -280,7 +286,22 @@ foreach ($suite in 'admin','browser','appearance','files','writing') {
 }
 ```
 
-Before publication, confirm the official repository and package owner, licensing and notices, private security contact and archive support window. Verify the target deployment with live Pangolin before exposure. ZimaOS, physical devices, screen readers, other CPU architectures and live registry pulls remain untested.
+Before publication, confirm the official repository and package owner, source availability and notices, private security contact and archive support window. Verify the target deployment with live Pangolin before exposure. ZimaOS, physical devices, screen readers, other CPU architectures and live registry pulls remain untested.
+
+### Source and notice audit
+
+Use Node.js 24, Git, tar and Docker Desktop with Linux containers. Run from the checkout. Plain `node release.mjs` is for local review only. For the complete package, use the commands below. Enter the printed package path without the image ID.
+
+```powershell
+node release.mjs --with-sources
+$package = Read-Host 'Package directory'
+node tests/release.mjs $package
+docker build --no-cache -q "$package/source"
+```
+
+Run the audit before changing the checkout or replacing the image tag. It checks the inventory against Git and the checkout, inspects the saved image metadata and uses read-only containers with networking disabled. The independent rebuild needs network access. Inspect the source snapshot for unintended local files before sharing. Discard incomplete builds without a final checksum manifest.
+
+The full builder downloads about 592 MB of source for this candidate. It checks pinned frontend archives and requests exact Debian versions from signed Bookworm indexes. If an archive changes, review the upstream tag and license before refreshing its digest in `release.mjs`. If Debian removes a version, recover the matching files from a signed snapshot or rebuild and recheck the image. Retain verified packages with their sources. See [source access](licensing.md#obtaining-the-source).
 
 For an approved release, update VERSION and the matching Dockerfile default, retain approved prior archive versions and repeat the checks. Tag the verified image ID as `ghcr.io/<owner>/wrenderr:<version>`. Push that exact tag, record its digest and verify a clean pull and installation before adding the version to [version.json](configuration.md#release-checks-in-08). Never advertise an unavailable image or promote a candidate to stable by retagging it.
 

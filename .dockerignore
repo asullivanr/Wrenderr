@@ -1,8 +1,12 @@
 **
 !VERSION
+!LICENSE
+!docs/licensing.md
+!INSTALLATION.md
 !composer.json
 !composer.lock
-!package*.json
+!package.json
+!package-lock.json
 !artisan
 !app/**/*.php
 !bootstrap/*.php
@@ -15,6 +19,10 @@
 !docker/*.conf
 !docker/*.php
 !docker/start
+!docker/asset-notices.mjs
+!docker/alpine-*.LICENSE
+!docker/docker-library-php.LICENSE
+!docker/Console_Getopt-*.LICENSE
 !resources/themes/**/*.twig
 !public/assets/site.js
 !public/assets/site.css

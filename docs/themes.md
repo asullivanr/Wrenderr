@@ -4,7 +4,7 @@
 
 On the host, open the themes mount chosen at installation. Create `public/paper` or `admin/paper` inside it. Folder names start with a lowercase letter and can contain lowercase letters, digits, underscores and hyphens (48 characters maximum). The name `default` is reserved. Reload **Appearance → Themes**, choose the theme for the appropriate area and save. Select **default** to return to the bundled presentation.
 
-Each area has a separate folder, template list and bundled fallback under `resources/themes`. The 0.3 theme interface changes the presentation of these fragments. Blade owns document structure, navigation, links, artwork, countdown, form controls, scripts, authentication and authorization. Admin fragments render only after the owner checks succeed. No credit is required by an adopted license. Both areas supply footer slots for future credit decisions.
+Each area has a separate folder, template list and bundled fallback under `resources/themes`. The 0.3 theme interface changes the presentation of these fragments. Blade owns document structure, navigation, links, artwork, countdown, form controls, scripts, authentication and authorization. Admin fragments render only after the owner checks succeed. Both areas supply footer slots. [Product credit](licensing.md#provider-attribution) is optional, including for managed hosting.
 
 | Area | File | Available values |
 | --- | --- | --- |

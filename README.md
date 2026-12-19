@@ -1,6 +1,6 @@
 # Wrenderr
 
-Wrenderr is a self-hosted blog, homepage and file-sharing application. Each installation has one owner and its own site name, domain, branding and content. The [licensing goals](docs/licensing.md) are documented. A software license has yet to be adopted.
+Wrenderr is a self-hosted blog, homepage and file-sharing application. Each installation has one owner and its own site name, domain, branding and content. Wrenderr is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). See [licensing](docs/licensing.md) for hosting, redistribution and third-party notices.
 
 **1.0.0-rc.1 · local release candidate.** Load the offline image or build the single-container application and complete protected fresh setup using the [installation guide](INSTALLATION.md). Open [administration](docs/administration.md) for sign-in, device management and local password recovery. Use Appearance to edit the public homepage, configure independent themes and manage maintenance mode. Use the [File-bin](docs/file-bin.md) for uploads, private review and controlled sharing. Use [Writing and Media](docs/publishing.md) for Markdown posts, pages, live file cards and the public blog and RSS feeds. Use [Backups](docs/backups.md) for selective ZIP archives, schedules and recovery. See [Operations](docs/administration.md#operations-in-08) for activity, analytics, recovery of deleted items and version checks. No container image has been published. The [blog design study](design-preview.html) remains separate.
 

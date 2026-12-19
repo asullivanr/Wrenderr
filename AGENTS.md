@@ -12,7 +12,7 @@ Wrenderr is a self-hosted, single-owner publishing and file-sharing application.
 
 Complete and verify the agreed milestone before requesting owner review. Report what works, how to reproduce it, tests run, untested areas and remaining decisions. Wait for owner review before proceeding to the next milestone. Keep review status in the development checklist.
 
-Resolve routine implementation details within the agreed architecture. Discuss changes to the stack, release scope, access model, storage compatibility or licensing with the owner. Keep proposals distinct from approved requirements. The [licensing goals](docs/licensing.md) are not an adopted license.
+Resolve routine implementation details within the agreed architecture. Discuss changes to the stack, release scope, access model, storage compatibility or licensing with the owner. Keep proposals distinct from approved requirements. Wrenderr uses [AGPL-3.0-only](LICENSE). Preserve [third-party notices](docs/licensing.md#third-party-notices).
 
 ## Implementation conventions
 

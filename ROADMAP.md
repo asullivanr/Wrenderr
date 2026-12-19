@@ -17,6 +17,8 @@ The owner authorized work on 1.0 after the 0.9 verification build. The [1.0 rele
 | 0.9 | Test upgrades, recovery, accessibility and mobile use. Rehearse a clean install using the published documentation. |
 | 1.0 | Release a versioned Docker image, Compose configuration and installation guide. |
 
+Wrenderr uses [AGPL-3.0-only](LICENSE). The local rc.1 [source and notice audit](docs/development.md#source-and-notice-audit) passed. Repeat it on the final build and verify anonymous access to matching downloads before announcing a release.
+
 ## After v1
 
 - Add MariaDB/MySQL and PostgreSQL support. Consider a plugin system only as a low-priority future project.

@@ -6,7 +6,7 @@ This document covers the full product. The [roadmap](ROADMAP.md) defines release
 
 ## Purpose and access
 
-Wrenderr is a reusable single-owner publishing application. Each installation chooses its site identity during setup and can change it later. Keep domains, personal themes, content and credentials outside the distributed defaults. See the [licensing goals](docs/licensing.md).
+Wrenderr is a reusable single-owner publishing application. Each installation chooses its site identity during setup and can change it later. Keep domains, personal themes, content and credentials outside the distributed defaults. See the [license guide](docs/licensing.md).
 
 | Proposed path | Visitor access | Owner controls |
 | --- | --- | --- |
@@ -226,7 +226,7 @@ Maintenance mode temporarily replaces the public site while retaining authentica
 
 ## Managed hosting attribution
 
-For provider-operated publishing services, include “Powered by Wrenderr” in both public and admin footers. Link the product name to the official GitHub repository or future project website. This credit is optional for self-hosting and Softaculous-style installations. See [licensing goals](docs/licensing.md#provider-attribution) for scope and pending legal review.
+“Powered by Wrenderr” is optional for all installations, including managed hosting. See [provider attribution](docs/licensing.md#provider-attribution).
 
 ## Theme architecture
 
